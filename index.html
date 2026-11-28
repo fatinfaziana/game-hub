@@ -966,8 +966,54 @@ body { margin: 0; }
 .cuebox canvas:active{cursor:grabbing}
 .pwrow{display:flex;align-items:center;gap:10px;margin:2px 0}.pwrow input[type=range]{flex:1}.pwbar{flex:1;height:14px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden;border:1px solid rgba(255,255,255,.2)}.pwbar i{display:block;height:100%;width:0;background:#4c4;border-radius:8px}
 
+/* landscape lobby */
+.side { display: none; }
+body.land:has(#room[hidden]) { background: #eef2f9; overflow: hidden; color-scheme: light; }
+body.land:has(#room[hidden]) .side, body.land:has(#room[hidden]) .home { --room: #ffffff; --rail: #ffffff; --rail-hi: #d5deec; --text: #1d2433; --muted: #65718a; --gold: #1877e8; --gold-ink: #ffffff; --cream: #1d2433; color: var(--text); }
+body.land:has(#room[hidden]) .wrap { max-width: none; height: 100dvh; margin: 0; display: grid; grid-template-columns: clamp(150px, 18vw, 240px) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 14px; padding-block: 10px; }
+body.land:has(#room[hidden]) .top, body.land:has(#room[hidden]) footer, body.land:has(#room[hidden]) .browse-lead { display: none; }
+body.land:has(#room[hidden]) .side { display: flex; flex-direction: column; gap: 4px; min-height: 0; overflow-y: auto; grid-column: 1; grid-row: 1; }
+.sd-me, .sd { display: flex; align-items: center; gap: 14px; width: 100%; background: none; border: 0; border-radius: 12px; padding: 12px 10px; font: 600 15px var(--body); color: var(--muted); text-align: left; cursor: pointer; flex: none; }
+.sd i { font-style: normal; font-size: 20px; width: 26px; text-align: center; filter: grayscale(1) opacity(.7); }
+.sd.on { color: var(--gold); background: #e1ecfd; } .sd.on i { filter: none; }
+.sd:hover { background: #e4eaf5; }
+.sd-me { margin-bottom: 10px; color: var(--text); } .sd-me b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.sd-av { width: 38px; height: 38px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 22px; background: linear-gradient(135deg, #6a4ad8, #1877e8); }
+.sd-foot { margin-top: auto; flex: none; } .sd-foot small { display: block; font-size: 11px; color: var(--muted); padding: 0 10px; }
+body.land:has(#room[hidden]) .home { grid-column: 2; grid-row: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 10px; }
+body.land #browse:not([hidden]) { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+body.land #browse .gamegrid { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+body.land #browse > #joinWrap { display: none; }
+body.land.landjoin #browse .gamegrid { flex: 0 0 auto; }
+body.land.landjoin #browse > #joinWrap { display: grid; margin-top: 0; }
+body.land.landjoin #browse > #joinWrap .panel { background: #fff; }
+.lhead { flex: none; background: #fff; border-radius: 14px; text-align: center; padding: 12px; font: 700 18px var(--body); }
+.lpills { flex: none; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.lpills::-webkit-scrollbar { display: none; }
+.lpill { flex: none; display: flex; align-items: center; gap: 7px; border: 0; border-radius: 12px; padding: 10px 15px; background: #d9e8fb; color: #1877e8; font: 700 14px var(--body); cursor: pointer; }
+.lpill i { font-style: normal; } .lpill.on { background: #1877e8; color: #fff; }
+.ltiles { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 10px; padding-bottom: 8px; }
+@media (min-width: 960px) { .ltiles { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 1500px) { .ltiles { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+.gtile.lt { position: relative; display: block; padding: 0; border: 0; border-radius: 14px; overflow: hidden; aspect-ratio: 11 / 6; min-width: 0; background: #222; }
+.gtile.lt:hover, .gtile.lt:focus-visible { transform: translateY(-2px); outline: 3px solid #1877e8; }
+.gtile.lt .cover { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+.gtile.lt .cover span { font-size: 25cqw; margin-bottom: 8%; }
+.gtile.lt b { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 18px 10px 7px; color: #fff; font: 700 clamp(13px, 1.5vw, 18px) var(--body); line-height: 1.15; text-align: left; background: linear-gradient(transparent, rgba(0,0,0,.72)); text-shadow: 0 1px 3px rgba(0,0,0,.7); }
+.gtile.lt.feat { grid-column: span 3; grid-row: span 2; aspect-ratio: auto; height: 100%; }
+.gtile.lt.feat .cover span { font-size: 22cqw; } .gtile.lt.feat b { font-size: clamp(18px, 2.4vw, 28px); padding: 30px 14px 12px; }
+body.land .gpage:not([hidden]) { flex: none; }
+
 </style>
 <div class="wrap">
+  <nav class="side" aria-label="Main menu">
+    <button type="button" class="sd-me" id="sdMe" aria-label="Change your name"><span class="sd-av" aria-hidden="true">🙂</span><b id="sdName"></b></button>
+    <button type="button" class="sd" id="sdGames"><i aria-hidden="true">🎮</i><span>Games</span></button>
+    <button type="button" class="sd" id="sdJoin"><i aria-hidden="true">💬</i><span>Join a room</span></button>
+    <button type="button" class="sd" id="sdEvents"><i aria-hidden="true">🎉</i><span>Events</span></button>
+    <button type="button" class="sd" id="sdLucky"><i aria-hidden="true">🎁</i><span>Surprise me</span></button>
+    <div class="sd-foot"><button type="button" class="sd sndbtn">♪ Sound</button><small>Play chips only. No real money.</small></div>
+  </nav>
   <header class="top">
     <h1 class="brand"><a href="#" id="brandLink">Game Hub</a><small id="brandSub">Free games</small></h1>
     <div class="meta">
@@ -11036,16 +11082,47 @@ let frPick = new Set();
 const invitedMe = V => Array.isArray(V.inv) && V.inv.length && V.inv.includes(lc(myNick));
 const playersTxt = D => (D.min === D.max ? D.min : D.min + ' to ' + D.max) + ' players';
 function chipsHTML(vals, sel, label) { return vals.map(v => `<button type="button" class="cp${v === sel ? ' on' : ''}" data-v="${v}" aria-pressed="${v === sel}">${label(v)}</button>`).join(''); }
+/* ----- landscape lobby (iPad / laptop): sidebar, category pills and a picture grid ----- */
+const LAND = window.matchMedia('(orientation: landscape) and (min-width: 700px)');
+let landCat = 'all';
+const FEATURED = ['match3', 'bubbles', 'crazy8', 'poker', 'pool', 'bowling', 'chess', 'ladders', 'minigolf', 'carrom', 'penalty', 'airhockey', 'dice', 'fourinrow', 'dominoes', 'backgammon', 'darts', 'archery', 'gofish', 'monopoly', 'crossword', 'checkers', 'solitaire', 'sudoku', 'bigtwo', 'blackjack'];
+const NEWEST = ['backgammon', 'morris', 'pegs', 'sokoban', 'solitaire', 'dominoes', 'taptiles', 'goldminer', 'airhockey', 'cannon', 'crossword', 'anagram', 'yacht', 'farkle', 'bubbles'];
+const PILLS = [['all', '🎮', 'All'], ['new', '✨', 'New'], ['card', '♣', 'Card'], ['board', '♜', 'Board'], ['sports', '⚽', 'Sports'], ['arcade', '👾', 'Arcade'], ['word', '📖', 'Word'], ['group', '🎉', 'Social'], ['puzzle', '🧩', 'Puzzle'], ['mind', '🧠', 'Mind'], ['math', '➗', 'Math'], ['dice', '🎲', 'Dice'], ['aim', '🎯', 'Aim'], ['casino', '🎰', 'Casino'], ['trivia', '❓', 'Trivia']];
+function landGames() {
+  const all = Club.order.filter(id => Club.games[id]);
+  if (landCat === 'new') return NEWEST.filter(id => Club.games[id]);
+  if (landCat !== 'all') return all.filter(id => inCat(id, landCat));
+  const first = FEATURED.filter(id => Club.games[id]);
+  return first.concat(all.filter(id => !first.includes(id)));
+}
+function landHTML() {
+  const join = landCat === 'join';
+  const pills = PILLS.filter(([c]) => c === 'all' || c === 'new' || Club.order.some(id => inCat(id, c)))
+    .map(([c, i, l]) => `<button type="button" class="lpill${landCat === c ? ' on' : ''}" data-lc="${c}" aria-pressed="${landCat === c}"><i aria-hidden="true">${i}</i>${l}</button>`).join('');
+  const tiles = join ? '' : landGames().map((id, k) => `<button type="button" class="gtile lt${k === 0 && landCat === 'all' ? ' feat' : ''}" data-g="${id}">${coverHTML(id)}<b>${esc(Club.games[id].name)}</b></button>`).join('');
+  return `<div class="lhead">${join ? 'Join a room' : 'Games'}</div><div class="lpills" role="group" aria-label="Game categories">${pills}</div>${join ? '' : `<div class="ltiles">${tiles}</div>`}`;
+}
+function landNav() {
+  const on = k => { const b = $(k); if (b) b.classList.toggle('on', k === (landCat === 'join' && !selGame ? 'sdJoin' : 'sdGames')); };
+  on('sdGames'); on('sdJoin');
+  $('sdName').textContent = myNick;
+}
 function renderHome() {
   const tile = id => {
     const D = Club.games[id];
     return `<button type="button" class="gtile" data-g="${id}">${coverHTML(id)}<div class="gt-body"><b>${esc(D.name)}</b><span class="pl">${playersTxt(D)}</span></div></button>`;
   };
   const cats = CATS.filter(([c]) => Club.order.some(id => inCat(id, c)));
-  $('gameGrid').innerHTML = `<div class="catbar" role="group" aria-label="Game categories">${cats.map(([c, label]) => {
+  const land = LAND.matches;
+  document.body.classList.toggle('land', land);
+  document.body.classList.toggle('landjoin', land && landCat === 'join');
+  const keep = land && $('gameGrid').querySelector('.ltiles'), keepTop = keep ? keep.scrollTop : 0, keepCat = keep ? keep.dataset.c : '';
+  if (land) landNav();
+  $('gameGrid').innerHTML = land ? landHTML() : `<div class="catbar" role="group" aria-label="Game categories">${cats.map(([c, label]) => {
     const n = Club.order.filter(id => inCat(id, c)).length;
     return `<button type="button" class="catbtn${openCat === c ? ' open' : ''}" data-cat="${c}" aria-expanded="${openCat === c}" aria-controls="catMenu">${label}<small>${n}</small><i aria-hidden="true">${openCat === c ? '&#9652;' : '&#9662;'}</i></button>`;
   }).join('')}</div>` + (openCat ? `<div class="catmenu" id="catMenu"><div class="tiles">${Club.order.filter(id => inCat(id, openCat)).map(tile).join('')}</div></div>` : '');
+  const lt = land && $('gameGrid').querySelector('.ltiles'); if (lt) { lt.dataset.c = landCat; if (keepCat === landCat) lt.scrollTop = keepTop; }
   const D = selGame && Club.games[selGame];
   $('browse').hidden = !!D; $('gamePanel').hidden = !D;
   const jw = $('joinWrap');
@@ -11251,7 +11328,15 @@ $('friendBtn').onclick = () => {
   createTable(selGame, { name: `${myNick}'s table`, max: mx, min: Math.max(2, Math.min(D.min, mx)), inv: ids.map(lc) });
 };
 $('createForm').onsubmit = e => { e.preventDefault(); if (online && canWrite && selGame) createTable(selGame); };
+LAND.addEventListener ? LAND.addEventListener('change', () => renderHome()) : LAND.addListener(() => renderHome());
+$('sdGames').onclick = () => { if (landCat === 'join') landCat = 'all'; selectGame(null); };
+$('sdJoin').onclick = () => { landCat = 'join'; selectGame(null); setTimeout(() => $('codeIn').focus(), 50); };
+$('sdLucky').onclick = () => { const all = Club.order.filter(id => Club.games[id]); selectGame(all[rnd(all.length)]); };
+$('sdMe').onclick = () => $('nickBtn').click();
+$('sdEvents').onclick = () => $('evBtn').click();
 $('gameGrid').onclick = e => {
+  const l = e.target.closest('button[data-lc]');
+  if (l) { landCat = l.dataset.lc; renderHome(); return; }
   const c = e.target.closest('button[data-cat]');
   if (c) { openCat = openCat === c.dataset.cat ? null : c.dataset.cat; renderHome(); return; }
   const b = e.target.closest('button[data-g]');
@@ -11369,6 +11454,7 @@ function saveNick(n) {
   myNick = n;
   const d = store.load(); d.nick = n; store.save(d);
   $('nickName').textContent = n;
+  $('sdName').textContent = n;
   if (cur && cur.G) { cur.G.nicks[myUid] = n; if (cur.mode === 'host') renderG(cur.G); }
   if (cur && cur.mode === 'guest' && cur.joined && DB) DB.doc(`tables/${cur.id}/join/${myUid}`).set({ at: Date.now(), nm: n }).catch(() => {});
 }

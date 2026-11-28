@@ -345,16 +345,47 @@ let frPick = new Set();
 const invitedMe = V => Array.isArray(V.inv) && V.inv.length && V.inv.includes(lc(myNick));
 const playersTxt = D => (D.min === D.max ? D.min : D.min + ' to ' + D.max) + ' players';
 function chipsHTML(vals, sel, label) { return vals.map(v => `<button type="button" class="cp${v === sel ? ' on' : ''}" data-v="${v}" aria-pressed="${v === sel}">${label(v)}</button>`).join(''); }
+/* ----- landscape lobby (iPad / laptop): sidebar, category pills and a picture grid ----- */
+const LAND = window.matchMedia('(orientation: landscape) and (min-width: 700px)');
+let landCat = 'all';
+const FEATURED = ['match3', 'bubbles', 'crazy8', 'poker', 'pool', 'bowling', 'chess', 'ladders', 'minigolf', 'carrom', 'penalty', 'airhockey', 'dice', 'fourinrow', 'dominoes', 'backgammon', 'darts', 'archery', 'gofish', 'monopoly', 'crossword', 'checkers', 'solitaire', 'sudoku', 'bigtwo', 'blackjack'];
+const NEWEST = ['backgammon', 'morris', 'pegs', 'sokoban', 'solitaire', 'dominoes', 'taptiles', 'goldminer', 'airhockey', 'cannon', 'crossword', 'anagram', 'yacht', 'farkle', 'bubbles'];
+const PILLS = [['all', '🎮', 'All'], ['new', '✨', 'New'], ['card', '♣', 'Card'], ['board', '♜', 'Board'], ['sports', '⚽', 'Sports'], ['arcade', '👾', 'Arcade'], ['word', '📖', 'Word'], ['group', '🎉', 'Social'], ['puzzle', '🧩', 'Puzzle'], ['mind', '🧠', 'Mind'], ['math', '➗', 'Math'], ['dice', '🎲', 'Dice'], ['aim', '🎯', 'Aim'], ['casino', '🎰', 'Casino'], ['trivia', '❓', 'Trivia']];
+function landGames() {
+  const all = Club.order.filter(id => Club.games[id]);
+  if (landCat === 'new') return NEWEST.filter(id => Club.games[id]);
+  if (landCat !== 'all') return all.filter(id => inCat(id, landCat));
+  const first = FEATURED.filter(id => Club.games[id]);
+  return first.concat(all.filter(id => !first.includes(id)));
+}
+function landHTML() {
+  const join = landCat === 'join';
+  const pills = PILLS.filter(([c]) => c === 'all' || c === 'new' || Club.order.some(id => inCat(id, c)))
+    .map(([c, i, l]) => `<button type="button" class="lpill${landCat === c ? ' on' : ''}" data-lc="${c}" aria-pressed="${landCat === c}"><i aria-hidden="true">${i}</i>${l}</button>`).join('');
+  const tiles = join ? '' : landGames().map((id, k) => `<button type="button" class="gtile lt${k === 0 && landCat === 'all' ? ' feat' : ''}" data-g="${id}">${coverHTML(id)}<b>${esc(Club.games[id].name)}</b></button>`).join('');
+  return `<div class="lhead">${join ? 'Join a room' : 'Games'}</div><div class="lpills" role="group" aria-label="Game categories">${pills}</div>${join ? '' : `<div class="ltiles">${tiles}</div>`}`;
+}
+function landNav() {
+  const on = k => { const b = $(k); if (b) b.classList.toggle('on', k === (landCat === 'join' && !selGame ? 'sdJoin' : 'sdGames')); };
+  on('sdGames'); on('sdJoin');
+  $('sdName').textContent = myNick;
+}
 function renderHome() {
   const tile = id => {
     const D = Club.games[id];
     return `<button type="button" class="gtile" data-g="${id}">${coverHTML(id)}<div class="gt-body"><b>${esc(D.name)}</b><span class="pl">${playersTxt(D)}</span></div></button>`;
   };
   const cats = CATS.filter(([c]) => Club.order.some(id => inCat(id, c)));
-  $('gameGrid').innerHTML = `<div class="catbar" role="group" aria-label="Game categories">${cats.map(([c, label]) => {
+  const land = LAND.matches;
+  document.body.classList.toggle('land', land);
+  document.body.classList.toggle('landjoin', land && landCat === 'join');
+  const keep = land && $('gameGrid').querySelector('.ltiles'), keepTop = keep ? keep.scrollTop : 0, keepCat = keep ? keep.dataset.c : '';
+  if (land) landNav();
+  $('gameGrid').innerHTML = land ? landHTML() : `<div class="catbar" role="group" aria-label="Game categories">${cats.map(([c, label]) => {
     const n = Club.order.filter(id => inCat(id, c)).length;
     return `<button type="button" class="catbtn${openCat === c ? ' open' : ''}" data-cat="${c}" aria-expanded="${openCat === c}" aria-controls="catMenu">${label}<small>${n}</small><i aria-hidden="true">${openCat === c ? '&#9652;' : '&#9662;'}</i></button>`;
   }).join('')}</div>` + (openCat ? `<div class="catmenu" id="catMenu"><div class="tiles">${Club.order.filter(id => inCat(id, openCat)).map(tile).join('')}</div></div>` : '');
+  const lt = land && $('gameGrid').querySelector('.ltiles'); if (lt) { lt.dataset.c = landCat; if (keepCat === landCat) lt.scrollTop = keepTop; }
   const D = selGame && Club.games[selGame];
   $('browse').hidden = !!D; $('gamePanel').hidden = !D;
   const jw = $('joinWrap');
@@ -560,7 +591,15 @@ $('friendBtn').onclick = () => {
   createTable(selGame, { name: `${myNick}'s table`, max: mx, min: Math.max(2, Math.min(D.min, mx)), inv: ids.map(lc) });
 };
 $('createForm').onsubmit = e => { e.preventDefault(); if (online && canWrite && selGame) createTable(selGame); };
+LAND.addEventListener ? LAND.addEventListener('change', () => renderHome()) : LAND.addListener(() => renderHome());
+$('sdGames').onclick = () => { if (landCat === 'join') landCat = 'all'; selectGame(null); };
+$('sdJoin').onclick = () => { landCat = 'join'; selectGame(null); setTimeout(() => $('codeIn').focus(), 50); };
+$('sdLucky').onclick = () => { const all = Club.order.filter(id => Club.games[id]); selectGame(all[rnd(all.length)]); };
+$('sdMe').onclick = () => $('nickBtn').click();
+$('sdEvents').onclick = () => $('evBtn').click();
 $('gameGrid').onclick = e => {
+  const l = e.target.closest('button[data-lc]');
+  if (l) { landCat = l.dataset.lc; renderHome(); return; }
   const c = e.target.closest('button[data-cat]');
   if (c) { openCat = openCat === c.dataset.cat ? null : c.dataset.cat; renderHome(); return; }
   const b = e.target.closest('button[data-g]');
@@ -678,6 +717,7 @@ function saveNick(n) {
   myNick = n;
   const d = store.load(); d.nick = n; store.save(d);
   $('nickName').textContent = n;
+  $('sdName').textContent = n;
   if (cur && cur.G) { cur.G.nicks[myUid] = n; if (cur.mode === 'host') renderG(cur.G); }
   if (cur && cur.mode === 'guest' && cur.joined && DB) DB.doc(`tables/${cur.id}/join/${myUid}`).set({ at: Date.now(), nm: n }).catch(() => {});
 }
