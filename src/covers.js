@@ -1,5 +1,6 @@
 /* Picture covers for the game tiles: a big symbol on a colour wash. */
 const COVERS = {
+  ludo: ['🎲', '#2f9e8a', '#12443c'], bingo: ['🅱', '#d8506a', '#501a2c'], rummy: ['🃏', '#3a8a58', '#10321f'], drawguess: ['✏', '#e89a3a', '#5a3008'], werewolf: ['🐺', '#3c3a8a', '#0e0c2a'],
   poker: ['A♠', '#1f7a4a', '#0b3a24'], bigtwo: ['2♠', '#7a3fa0', '#2d1245'], rush: ['🌈', '#2f6fd6', '#13265e'], blackjack: ['21', '#1b8a55', '#0a3a26'],
   puzzle: ['🔤', '#d98a2b', '#5a3010'], scramble: ['🔤', '#d98a2b', '#5a3010'], make24: ['24', '#c4372e', '#4a1411'], pattern: ['🧩', '#3f8be8', '#16305e'], sums: ['➕', '#2aa58a', '#0d3b33'],
   hangman: ['🪢', '#9a6b3a', '#3a2412'], fourinrow: ['🔴🟡', '#2f55c4', '#142560'], checkers: ['⚫🔴', '#8d5a2f', '#3a220f'], ladders: ['🪜', '#3a9a4a', '#143d1b'], tictactoe: ['❌⭕', '#6a5acd', '#262060'],

@@ -2,7 +2,7 @@
 
 **Play it now: https://fatinfaziana.github.io/game-hub/**
 
-A free collection of 115+ card, board, dice, puzzle, sports, arcade, trivia and casino-style games in one place. Everything uses **play chips only — no real money, no accounts, no ads.**
+A free collection of 120+ card, board, dice, puzzle, sports, arcade, trivia and casino-style games in one place. Everything uses **play chips only — no real money, no accounts, no ads.**
 
 Works on laptops, tablets and phones, in any modern browser.
 
@@ -10,10 +10,11 @@ Works on laptops, tablets and phones, in any modern browser.
 
 **https://fatinfaziana.github.io/game-hub/**
 
-- **Free:** 115+ games, play chips only, no real money, no sign-up, no ads.
+- **Free:** 120+ games, play chips only, no real money, no sign-up, no ads.
 - **Any device:** laptop, tablet or phone, in any modern browser. Nothing to install.
 - **Solo:** pick a game and play against the computer (Easy, Medium or Hard on skill games).
 - **With friends:** pick a game, choose *Create a table*, type how many players, then send the link you get. Friends open it and take a seat. Keep the host's page open.
+- **New:** Ludo, Bingo (up to 12), Draw and Guess (up to 8), Werewolf (5 to 12) and Rummy.
 - **Game nights:** the 🎉 *Events* button keeps a leaderboard across games, shows it on a big screen and gives a QR code for people to scan.
 - **Privacy:** your name and chips stay in your own browser.
 

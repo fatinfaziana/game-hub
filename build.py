@@ -7,7 +7,7 @@ src = root / "src"
 rd = lambda p: (src / p).read_text()
 
 css = rd("css/club.css") + "\n" + rd("css/games.css")
-games = ["poker", "bigtwo", "rush", "blackjack", "puzzle", "hangman", "fourinrow", "checkers", "ladders", "tictactoe", "memory", "codebreaker", "numberhunt", "bluffdice", "nim", "rps", "patternmem", "sealed", "hilo", "quiz", "reversi", "gomoku", "mancala","g2048","cards2","scrabble", "dotsboxes", "chess", "sudoku", "dice", "chipgames", "aim", "monopoly", "arcade", "arcade2", "arcade3", "arcade4", "arcade5", "arcade6", "arcade7", "arcade8", "arcade9", "casino", "casino2", "golf", "cue", "cueui", "modes"]
+games = ["poker", "bigtwo", "rush", "blackjack", "puzzle", "hangman", "fourinrow", "checkers", "ladders", "tictactoe", "memory", "codebreaker", "numberhunt", "bluffdice", "nim", "rps", "patternmem", "sealed", "hilo", "quiz", "reversi", "gomoku", "mancala","g2048","cards2","scrabble", "dotsboxes", "chess", "sudoku", "dice", "chipgames", "aim", "monopoly", "arcade", "arcade2", "arcade3", "arcade4", "arcade5", "arcade6", "arcade7", "arcade8", "arcade9", "casino", "casino2", "golf", "cue", "cueui", "ludo", "bingo", "rummy", "drawguess", "werewolf", "modes"]
 js = rd("lib.js") + "\n" + rd("art.js") + "\n" + rd("covers.js") + "\n" + rd("sfx.js") + "\n" + rd("dict.js") + "\n" + rd("p2p.js") + "\n" + rd("three3d.js") + "\n" + "\n".join(rd(f"games/{g}.js") for g in games) + "\n" + rd("core.js") + "\n" + rd("events.js")
 
 page = f"""<title>Game Hub</title>

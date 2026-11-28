@@ -49,7 +49,7 @@ function buildView(G) {
     game: G.game, id: G.id, name: G.name, hostId: G.hostId, status: G.status, round: G.round, max: G.max, min: G.minP, nc: !!gameOf(G).noChips, inv: G.inv || [], lv: G.level,
     seats: G.players.map(p => ({ u: p.human ? p.uid : null, nm: p.human ? (G.nicks[p.uid] || '') : '', w: p.wins || 0, n: p.human ? '' : p.name, st: p.human ? '' : p.style, stack: p.stack })),
     g: G.players.length ? gameOf(G).view(G) : {},
-    prompt: G.prompt, dl: G.dl, wait: G.waitHuman, done: G.done, summary: G.summary,
+    prompt: G.prompt, dl: G.dl, dlMs: G.dlMs || 0, wait: G.waitHuman, done: G.done, summary: G.summary,
     log: G.log.slice(-40), updated: Date.now(), nextAt: G.nextAt,
     start: G.players.map(p => (hold ? p.stack : p.startStack)),
   };
@@ -119,7 +119,7 @@ function mkIO(G) {
         G.pendingHuman = pend; G.waitHuman = true; G.prompt = { seat, seq: G.seq, data: data || {} };
         if (p.left || G.closed) { pend.finish(auto); return; }
         if (p.uid !== G.hostId) {
-          G.dl = Date.now() + ms;
+          G.dl = Date.now() + ms; G.dlMs = ms;
           pend.t = setTimeout(() => { p.misses = (p.misses || 0) + 1; pend.finish(auto); }, ms);
         }
         io.render();
@@ -273,7 +273,7 @@ function openTable(id, gid, join) {
     const V = snap.data();
     if (!c.V || V.updated !== c.V.updated) c.lastSeen = Date.now();
     const sq = V.prompt ? V.prompt.seq : 0;
-    if (sq !== c.seqSeen) { c.seqSeen = sq; c.dlAt = V.dl ? Date.now() + 39000 : 0; }
+    if (sq !== c.seqSeen) { c.seqSeen = sq; c.dlAt = V.dl ? Date.now() + (V.dlMs || 40000) - 1000 : 0; }
     c.V = V;
     ensureNames(V.seats.map(s => s.u).concat(V.hostId));
     renderRoom();
@@ -348,8 +348,8 @@ function chipsHTML(vals, sel, label) { return vals.map(v => `<button type="butto
 /* ----- landscape lobby (iPad / laptop): sidebar, category pills and a picture grid ----- */
 const LAND = window.matchMedia('(orientation: landscape) and (min-width: 700px)');
 let landCat = 'all';
-const FEATURED = ['match3', 'bubbles', 'crazy8', 'poker', 'pool', 'bowling', 'chess', 'ladders', 'minigolf', 'carrom', 'penalty', 'airhockey', 'dice', 'fourinrow', 'dominoes', 'backgammon', 'darts', 'archery', 'gofish', 'monopoly', 'crossword', 'checkers', 'solitaire', 'sudoku', 'bigtwo', 'blackjack'];
-const NEWEST = ['backgammon', 'morris', 'pegs', 'sokoban', 'solitaire', 'dominoes', 'taptiles', 'goldminer', 'airhockey', 'cannon', 'crossword', 'anagram', 'yacht', 'farkle', 'bubbles'];
+const FEATURED = ['match3', 'ludo', 'bingo', 'drawguess', 'werewolf', 'rummy', 'bubbles', 'crazy8', 'poker', 'pool', 'bowling', 'chess', 'ladders', 'minigolf', 'carrom', 'penalty', 'airhockey', 'dice', 'fourinrow', 'dominoes', 'backgammon', 'darts', 'archery', 'gofish', 'monopoly', 'crossword', 'checkers', 'solitaire', 'sudoku', 'bigtwo', 'blackjack'];
+const NEWEST = ['ludo', 'bingo', 'drawguess', 'werewolf', 'rummy', 'backgammon', 'morris', 'pegs', 'sokoban', 'solitaire', 'dominoes', 'taptiles', 'goldminer', 'airhockey', 'cannon', 'crossword', 'anagram', 'yacht', 'farkle', 'bubbles'];
 const PILLS = [['all', '🎮', 'All'], ['new', '✨', 'New'], ['card', '♣', 'Card'], ['board', '♜', 'Board'], ['sports', '⚽', 'Sports'], ['arcade', '👾', 'Arcade'], ['word', '📖', 'Word'], ['group', '🎉', 'Social'], ['puzzle', '🧩', 'Puzzle'], ['mind', '🧠', 'Mind'], ['math', '➗', 'Math'], ['dice', '🎲', 'Dice'], ['aim', '🎯', 'Aim'], ['casino', '🎰', 'Casino'], ['trivia', '❓', 'Trivia']];
 function landGames() {
   const all = Club.order.filter(id => Club.games[id]);

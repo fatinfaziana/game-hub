@@ -1005,6 +1005,50 @@ body.land.landjoin #browse > #joinWrap .panel { background: #fff; }
 body.land .gpage:not([hidden]) { flex: none; }
 .cover svg.cov { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; }
 .gtile.lt.feat .cover svg.cov { overflow: visible; }
+/* ---------- Ludo, Bingo, Rummy, Draw and Guess, Werewolf ---------- */
+.lu-wrap, .bn-wrap, .dr-wrap, .wf-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.lu-board { width: min(100%, 460px, calc(100dvh - 300px)); min-width: 260px; aspect-ratio: 1; }
+.lu-board svg { width: 100%; height: 100%; display: block; border-radius: 10px; border: 6px solid #6b4220; box-sizing: border-box; }
+.lu-tk.can { cursor: pointer; }
+.lu-ring { fill: rgba(255,255,255,.35); stroke: #111; stroke-width: .1; stroke-dasharray: .25 .18; }
+.lu-die { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; }
+.bn-call { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.bn-ball { width: 84px; height: 84px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #f2d36a 70%, #c99a20); color: #33240a; display: grid; place-content: center; text-align: center; line-height: 1; }
+.bn-ball small { font-weight: 800; font-size: 15px; } .bn-ball b { font-size: 34px; }
+.bn-recent { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.bn-recent span { padding: 4px 9px; border-radius: 99px; background: rgba(255,255,255,.14); font-weight: 700; font-size: 13px; }
+.bn-recent em { font-style: normal; opacity: .75; font-size: 13px; }
+.bn-card { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; width: min(100%, 360px, calc((100dvh - 380px) * .88)); min-width: 240px; }
+.bn-card i { font-style: normal; font-weight: 800; text-align: center; font-size: 20px; color: #ffd54a; }
+.bn-card span { aspect-ratio: 1; display: grid; place-items: center; border-radius: 10px; background: #fdfaf0; color: #2a2118; font-weight: 800; font-size: clamp(15px, 4.5vw, 22px); }
+.bn-card span.on { background: radial-gradient(circle, #e8484a 55%, #b52a30); color: #fff; }
+.bn-card span.win { background: #ffd54a; color: #2a2118; }
+.bn-card p { grid-column: 1 / -1; }
+.bn-players { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.bn-players span { display: flex; flex-direction: column; align-items: center; padding: 4px 10px; border-radius: 10px; background: rgba(0,0,0,.3); font-size: 12px; border: 2px solid transparent; }
+.bn-players span.near { border-color: #ffd54a; } .bn-players span.won { background: #2f9e55; }
+.dr-word { font-size: 17px; min-height: 24px; text-align: center; } .dr-word b { color: #ffd54a; text-transform: uppercase; letter-spacing: .04em; }
+.dr-cv { width: min(100%, 460px, calc(100dvh - 340px)); min-width: 240px; aspect-ratio: 1; border-radius: 12px; background: #fffdf6; border: 4px solid #6b4220; touch-action: none; }
+.dr-cv.on { cursor: crosshair; border-color: #ffd54a; }
+.dr-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+.dr-ink { width: 32px; height: 32px; border-radius: 50%; background: var(--ink); border: 3px solid rgba(255,255,255,.5); padding: 0; cursor: pointer; }
+.dr-ink.on { border-color: #ffd54a; transform: scale(1.15); }
+#drOpts .pill { text-transform: capitalize; min-width: 96px; }
+.wf-sky { width: min(100%, 560px); border-radius: 14px; padding: 12px; display: flex; gap: 10px; align-items: center; justify-content: center; background: linear-gradient(135deg, #5fa8e8, #2f6fb0); color: #fff; text-align: center; }
+.wf-sky.night { background: linear-gradient(135deg, #26215a, #0d0b26); } .wf-sky span { font-size: 28px; }
+.wf-role { border: 2px dashed #ffd54a; background: rgba(0,0,0,.35); color: inherit; border-radius: 12px; padding: 8px 14px; font: inherit; cursor: pointer; }
+.wf-role small { opacity: .65; margin-left: 6px; }
+.wf-seats { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 8px; width: min(100%, 560px); }
+.wf-p { display: flex; flex-direction: column; gap: 2px; padding: 10px 8px; border-radius: 12px; border: 2px solid transparent; background: rgba(0,0,0,.35); color: #fff; font: inherit; }
+.wf-p span { font-size: 12px; opacity: .85; }
+.wf-p.can { border-color: #ffd54a; cursor: pointer; background: rgba(255,213,74,.16); }
+.wf-p.dead { opacity: .45; text-decoration: line-through; } .wf-p.hit { border-color: #ff5a5a; }
+.wf-p[hidden], .wf-role[hidden] { display: none; }
+.rmy-disc { background: none; border: 0; padding: 4px; min-width: 70px; min-height: 90px; border-radius: 10px; cursor: pointer; }
+#rmyDraw.ready, #rmyTake.ready { outline: 3px solid #ffd54a; border-radius: 10px; }
+.rmy-hand, .rmy-show { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-items: center; }
+.rmy-meld { display: flex; gap: 2px; padding: 3px 4px; border-radius: 10px; background: rgba(120,220,140,.22); border: 1px solid rgba(160,240,170,.6); }
+.lu-wrap .bt-opps { flex-wrap: nowrap; width: 100%; justify-content: center; } .lu-wrap .bt-opps .seat { min-width: 0; flex: 0 1 130px; }
 
 </style>
 <div class="wrap">
@@ -1211,7 +1255,8 @@ const rnd = n => Math.floor(Math.random() * n);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 const BOTS = [['Mira', 'Careful', 0.35, 0.05], ['Dax', 'Wild', 0.85, -0.05], ['Juno', 'Steady', 0.55, 0.01],
-              ['Otis', 'Tricky', 0.7, 0.03], ['Rue', 'Patient', 0.4, 0.04]];
+              ['Otis', 'Tricky', 0.7, 0.03], ['Rue', 'Patient', 0.4, 0.04], ['Nia', 'Sharp', 0.6, 0.02], ['Kai', 'Bold', 0.75, 0], ['Pip', 'Cheery', 0.5, 0.01],
+              ['Remy', 'Quiet', 0.4, 0.03], ['Sol', 'Lively', 0.65, 0], ['Zed', 'Daring', 0.8, -0.03]];
 
 const Club = {
   games: {}, order: [],
@@ -1364,6 +1409,11 @@ const ART = (() => {
   const rps = (x, y, k) => C(x, y, 23, '#fff') + (k === 0 ? P(`M${x - 11} ${y - 2}q0-12 11-11t12 10q0 12-11 12t-12-11Z`, '#8a8f9a') : k === 1 ? R(x - 11, y - 13, 22, 27, '#ffe9a8', 2) + L(`M${x - 6} ${y - 6}h12M${x - 6} ${y}h12M${x - 6} ${y + 6}h8`, '#b08a30', 2) : L(`M${x - 8} ${y - 12}L${x + 6} ${y + 6}M${x + 8} ${y - 12}L${x - 6} ${y + 6}`, '#5a6a80', 3.5) + C(x - 9, y + 10, 5, 'none', 'stroke="#e8484a" stroke-width="3"') + C(x + 9, y + 10, 5, 'none', 'stroke="#e8484a" stroke-width="3"'));
 
   const A = {
+    ludo: () => { let s = R(62, 12, 96, 96, '#fbf6e9', 6); [['#e0443c', 62, 12], ['#2f9e55', 122, 12], ['#f0b320', 122, 72], ['#2f7de0', 62, 72]].forEach(([c, x, y]) => { s += R(x, y, 36, 36, c, 5) + R(x + 7, y + 7, 22, 22, '#fff', 4) + C(x + 18, y + 18, 6, c); }); return s + P('M98 48L110 60L98 72Z', '#e0443c') + P('M98 48L110 60L122 48Z', '#2f9e55') + P('M122 48L110 60L122 72Z', '#f0b320') + P('M98 72L110 60L122 72Z', '#2f7de0') + piece(PAWN, 46, 70, 1, '#e0443c', '#5a1010') + piece(PAWN, 176, 46, 0.9, '#2f7de0', '#0e2a5a') + die(180, 86, 26, 6, 14); },
+    bingo: () => rays() + ['B', 'I', 'N', 'G', 'O'].map((c, i) => ball(46 + i * 32, 42 + (i % 2) * 14, 17, RB[i], c)).join('') + [0, 1, 2, 3, 4, 5, 6].map(i => R(54 + i * 16, 82, 13, 13, i % 3 ? '#fdfcf6' : '#e8484a', 3)).join(''),
+    drawguess: () => R(52, 14, 100, 90, '#fffdf6', 8) + L('M70 82V56l24-20l24 20v26ZM86 82V66h14v16', '#2f7de0', 4) + C(132, 32, 8, 'none', 'stroke="#f0a020" stroke-width="4"') + rot(40, 164, 62, R(158, 22, 13, 66, '#ffd23f') + P('M158 88l6.5 15l6.5-15Z', '#f0c8a0') + R(158, 12, 13, 11, '#e8607a', 3)) + bubbleQ(36, 40, 20, '?', '#c4372e'),
+    werewolf: () => night() + C(158, 38, 26, '#f6f0c0') + C(150, 32, 6, '#e0d89a') + R(-160, 96, 540, 24, '#141028') + P('M58 108L66 74L56 30L78 48Q92 40 106 48L128 30L118 74L126 108L104 96H80Z', '#8a8aa8') + P('M78 76L92 100L106 76Q92 66 78 76Z', '#d8d8ea') + P('M87 80h10l-5 7Z', '#222') + P('M72 60l14 4l-3 6Z', '#ffd23f') + P('M112 60l-14 4l3 6Z', '#ffd23f'),
+    rummy: () => felt() + fan([['5', 'h'], ['6', 'h'], ['7', 'h']], 80, 60, 32) + fan([['Q', 's'], ['Q', 'd'], ['Q', 'c']], 150, 62, 32) + star(116, 20, 9),
     poker: () => felt() + card(88, 56, -12, 'A', 's', 40) + card(122, 56, 10, 'A', 'h', 40) + chip(54, 78, 15, '#c4302b') + chip(166, 74, 15, '#2457c4') + chip(176, 90, 13, '#222'),
     bigtwo: () => glow() + fan([['3', 'd'], ['K', 'c'], ['A', 'h'], ['2', 's']], 110, 60, 40),
     rush: () => rays() + [['#e8484a', '7', -22, 70], ['#ffcf33', '2', -7, 96], ['#37b35a', '+2', 8, 124], ['#2f7de0', '9', 22, 150]].map(c => rot(c[2], c[3], 60, R(c[3] - 19, 32, 38, 56, '#fff', 6) + R(c[3] - 15, 36, 30, 48, c[0], 4) + E(c[3], 60, 12, 18, '#fff', `transform="rotate(30 ${c[3]} 60)"`) + T(c[3], 60, c[1], 18, c[0]))).join(''),
@@ -1505,6 +1555,7 @@ const ART = (() => {
 
 /* Picture covers for the game tiles: a big symbol on a colour wash. */
 const COVERS = {
+  ludo: ['🎲', '#2f9e8a', '#12443c'], bingo: ['🅱', '#d8506a', '#501a2c'], rummy: ['🃏', '#3a8a58', '#10321f'], drawguess: ['✏', '#e89a3a', '#5a3008'], werewolf: ['🐺', '#3c3a8a', '#0e0c2a'],
   poker: ['A♠', '#1f7a4a', '#0b3a24'], bigtwo: ['2♠', '#7a3fa0', '#2d1245'], rush: ['🌈', '#2f6fd6', '#13265e'], blackjack: ['21', '#1b8a55', '#0a3a26'],
   puzzle: ['🔤', '#d98a2b', '#5a3010'], scramble: ['🔤', '#d98a2b', '#5a3010'], make24: ['24', '#c4372e', '#4a1411'], pattern: ['🧩', '#3f8be8', '#16305e'], sums: ['➕', '#2aa58a', '#0d3b33'],
   hangman: ['🪢', '#9a6b3a', '#3a2412'], fourinrow: ['🔴🟡', '#2f55c4', '#142560'], checkers: ['⚫🔴', '#8d5a2f', '#3a220f'], ladders: ['🪜', '#3a9a4a', '#143d1b'], tictactoe: ['❌⭕', '#6a5acd', '#262060'],
@@ -10930,6 +10981,605 @@ const CUE = (() => {
   });
 })();
 
+/* ---------- Ludo ---------- */
+(function () {
+const ANTE = 20;
+const TRACK = [[1,6],[2,6],[3,6],[4,6],[5,6],[6,5],[6,4],[6,3],[6,2],[6,1],[6,0],[7,0],[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[9,6],[10,6],[11,6],[12,6],[13,6],[14,6],[14,7],[14,8],[13,8],[12,8],[11,8],[10,8],[9,8],[8,9],[8,10],[8,11],[8,12],[8,13],[8,14],[7,14],[6,14],[6,13],[6,12],[6,11],[6,10],[6,9],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8],[0,7],[0,6]];
+const HOMECOL = [[1,2,3,4,5].map(x => [x, 7]), [1,2,3,4,5].map(y => [7, y]), [13,12,11,10,9].map(x => [x, 7]), [13,12,11,10,9].map(y => [7, y])];
+const SAFE = [0, 8, 13, 21, 26, 34, 39, 47];
+const YARD = [[0, 0], [9, 0], [9, 9], [0, 9]];
+const COL = ['#e0443c', '#2f9e55', '#f0b320', '#2f7de0'], CNAME = ['Red', 'Green', 'Yellow', 'Blue'];
+const PIPS = [[], [4], [0, 8], [0, 4, 8], [0, 2, 6, 8], [0, 2, 4, 6, 8], [0, 2, 3, 5, 6, 8]];
+const colourOf = (i, n) => (n === 2 ? i * 2 : i);
+const abs = (c, p) => (c * 13 + p) % 52;
+const movable = (toks, d) => toks.map((p, k) => (p < 0 ? d === 6 : p + d <= 56) ? k : -1).filter(k => k >= 0);
+// Apply one move; returns the list of captured [player, token].
+function apply(L, i, k, d) {
+  const n = L.tok.length, c = colourOf(i, n), from = L.tok[i][k], to = from < 0 ? 0 : from + d, hit = [];
+  L.tok[i][k] = to;
+  if (to <= 50 && !SAFE.includes(abs(c, to))) L.tok.forEach((ts, j) => { if (j === i) return; ts.forEach((p, m) => { if (p >= 0 && p <= 50 && abs(colourOf(j, n), p) === abs(c, to)) { ts[m] = -1; hit.push([j, m]); } }); });
+  return hit;
+}
+function danger(L, i, p) {
+  if (p < 0 || p > 50) return false;
+  const n = L.tok.length, a = abs(colourOf(i, n), p);
+  if (SAFE.includes(a)) return false;
+  return L.tok.some((ts, j) => j !== i && ts.some(q => { if (q < 0 || q > 50) return false; const gap = (a - abs(colourOf(j, n), q) + 52) % 52; return gap >= 1 && gap <= 6 && q + gap <= 50; }));
+}
+function botMove(L, i, d, ks, lv) {
+  if (lv === 0 && Math.random() < 0.65) return ks[rnd(ks.length)];
+  const score = k => {
+    const from = L.tok[i][k], copy = { tok: L.tok.map(t => t.slice()) }, hit = apply(copy, i, k, d), to = copy.tok[i][k];
+    let s = to / 4 + Math.random();
+    if (to === 56) s += 50;
+    if (hit.length) s += 40;
+    if (from < 0) s += 30;
+    if (lv === 2) { if (danger(L, i, from)) s += 15; if (danger(copy, i, to)) s -= 20; if (to > 50) s += 8; if (to <= 50 && SAFE.includes(abs(colourOf(i, L.tok.length), to))) s += 10; }
+    return s;
+  };
+  return ks.map(k => [score(k), k]).sort((a, b) => b[0] - a[0])[0][1];
+}
+async function round(G, io) {
+  const P = G.players, n = P.length;
+  const L = G.lu = { tok: P.map(() => [-1, -1, -1, -1]), turn: (G.round - 1) % n, die: 0, can: [], over: false, winner: -1, note: '', moves: 0, sixes: 0, rolls: 0 };
+  io.render(); await io.sleep(400);
+  while (!L.over) {
+    const i = L.turn, p = P[i];
+    L.can = []; io.render();
+    await io.turn(p, {}, { auto: { t: 'roll' }, validate: x => (x && x.t === 'roll' ? { t: 'roll' } : null), bot: () => ({ t: 'roll' }), think: 500 });
+    const d = 1 + rnd(6); L.die = d; L.rolls++; L.moves++;
+    L.sixes = d === 6 ? L.sixes + 1 : 0;
+    const ks = L.sixes >= 3 ? [] : movable(L.tok[i], d);
+    L.note = L.sixes >= 3 ? 'Three sixes. Turn lost.' : ks.length ? '' : 'No token can move';
+    io.ev(p, `rolls a ${d}`, `roll a ${d}`); io.render(); await io.sleep(ks.length ? 350 : 900);
+    if (ks.length) {
+      let k = ks[0];
+      const same = ks.every(x => L.tok[i][x] === L.tok[i][k]);
+      if (!same) {
+        L.can = ks;
+        const a = await io.turn(p, {}, { auto: { t: 'move', k: ks[0] }, validate: x => (x && x.t === 'move' && ks.includes(x.k) ? { t: 'move', k: x.k } : null), bot: () => ({ t: 'move', k: botMove(L, i, d, ks, G.level) }), think: 600 });
+        k = a.k;
+      }
+      L.can = [];
+      const hit = apply(L, i, k, d);
+      if (hit.length) { L.note = 'Captured! Sent back home'; io.ev(p, 'captures a token', 'capture a token'); }
+      else if (L.tok[i][k] === 56) { L.note = 'A token reached home'; io.ev(p, 'brings a token home', 'bring a token home'); }
+      io.render(); await io.sleep(600);
+      if (L.tok[i].every(x => x === 56)) { L.over = true; L.winner = i; break; }
+    }
+    if (L.moves >= 1200) { L.over = true; const s = L.tok.map(t => t.reduce((a, b) => a + b, 0)); L.winner = s.indexOf(Math.max(...s)); break; }
+    if (d !== 6 || L.sixes >= 3) { L.turn = (i + 1) % n; L.sixes = 0; }
+    io.render();
+  }
+  settlePot(G, ANTE, [L.winner]); potSummary(G); io.render();
+}
+function view(G) {
+  const L = G.lu;
+  if (!L || L.tok.length !== G.players.length) return { tok: G.players.map(() => [-1, -1, -1, -1]), turn: -1, die: 0, can: [], rolls: 0, note: '', over: false, delta: [] };
+  return { tok: L.tok, turn: L.over ? -1 : L.turn, die: L.die, can: L.can, rolls: L.rolls, note: L.note, over: L.over, winner: L.winner, delta: G.players.map(p => (L.over ? p.delta || 0 : 0)) };
+}
+const star = (x, y) => `<text x="${x + 0.5}" y="${y + 0.78}" font-size=".8" text-anchor="middle" fill="rgba(40,30,10,.55)">★</text>`;
+function boardSVG() {
+  let s = '<rect x="0" y="0" width="15" height="15" fill="#fbf6e9"/>';
+  YARD.forEach(([x, y], c) => { s += `<rect x="${x}" y="${y}" width="6" height="6" fill="${COL[c]}"/><rect x="${x + 0.8}" y="${y + 0.8}" width="4.4" height="4.4" rx=".6" fill="#fff"/>`; for (let k = 0; k < 4; k++) { const [px, py] = yardSpot(c, k); s += `<circle cx="${px}" cy="${py}" r=".62" fill="${COL[c]}" opacity=".3"/>`; } });
+  TRACK.forEach(([x, y], k) => { const own = k % 13 === 0 ? k / 13 : -1; s += `<rect x="${x}" y="${y}" width="1" height="1" fill="${own >= 0 ? COL[own] : '#fff'}" stroke="#a89c80" stroke-width=".04"/>`; if (SAFE.includes(k)) s += star(x, y); });
+  HOMECOL.forEach((cells, c) => cells.forEach(([x, y]) => { s += `<rect x="${x}" y="${y}" width="1" height="1" fill="${COL[c]}" stroke="#a89c80" stroke-width=".04"/>`; }));
+  s += `<path d="M6 6L7.5 7.5L6 9Z" fill="${COL[0]}"/><path d="M6 6L7.5 7.5L9 6Z" fill="${COL[1]}"/><path d="M9 6L7.5 7.5L9 9Z" fill="${COL[2]}"/><path d="M6 9L7.5 7.5L9 9Z" fill="${COL[3]}"/>`;
+  return s;
+}
+function yardSpot(c, k) { return [YARD[c][0] + 2 + (k % 2) * 2, YARD[c][1] + 2 + Math.floor(k / 2) * 2]; }
+function spot(c, p, k) {
+  if (p < 0) return yardSpot(c, k);
+  if (p === 56) { const base = [[6.6, 7.5], [7.5, 6.6], [8.4, 7.5], [7.5, 8.4]][c]; return [base[0] + (c % 2 ? (k - 1.5) * 0.28 : 0), base[1] + (c % 2 ? 0 : (k - 1.5) * 0.28)]; }
+  const [x, y] = p <= 50 ? TRACK[abs(c, p)] : HOMECOL[c][p - 51];
+  return [x + 0.5, y + 0.5];
+}
+let S0 = null, seen = -1;
+const ui = {
+  mount(stage, ctl) {
+    seen = -1;
+    stage.innerHTML = `<section class="table lu-wrap"><div class="bt-opps" id="luSeats"></div><div class="lu-board"><svg viewBox="0 0 15 15" id="luSvg" role="img" aria-label="Ludo board">${boardSVG()}<g id="luToks"></g></svg></div><div class="lu-die" id="luDie" aria-live="polite"></div><div class="banner" id="luBan" aria-live="polite"></div></section>`;
+    ctl.innerHTML = `<div class="act" id="luAct" hidden><button type="button" class="b gold" id="luRoll">Roll the dice</button><p class="hint bt-hint" id="luHint"></p></div>`;
+    $('luRoll').onclick = () => S0.send({ t: 'roll' });
+    $('luToks').addEventListener('pointerdown', e => { const t = e.target.closest('[data-k]'); if (t && S0 && S0.turn && S0.V.g.can.includes(+t.dataset.k)) S0.send({ t: 'move', k: +t.dataset.k }); });
+  },
+  update(S) {
+    S0 = S;
+    const V = S.V, g = V.g, n = V.seats.length;
+    $('luSeats').innerHTML = plates(S, { turn: g.turn, delta: g.delta, doing: 'Playing…', extra: i => `${CNAME[colourOf(i, n)]} · ${g.tok[i].filter(p => p === 56).length}/4 home` });
+    const used = {};
+    let s = '';
+    g.tok.forEach((ts, i) => ts.forEach((p, k) => {
+      const c = colourOf(i, n); let [x, y] = spot(c, p, k);
+      if (p >= 0 && p < 56) { const key = x + ',' + y, m = used[key] = (used[key] || 0) + 1; x += (m - 1) * 0.18; y -= (m - 1) * 0.18; }
+      const can = S.turn && g.turn === i && g.can.includes(k);
+      s += `<g${i === g.turn && g.can.length && S.turn ? ` data-k="${k}"` : ''} class="lu-tk${can ? ' can' : ''}">${can ? `<circle cx="${x}" cy="${y}" r=".72" class="lu-ring"/>` : ''}<circle cx="${x}" cy="${y}" r=".4" fill="${COL[c]}" stroke="#222" stroke-width=".09"/><circle cx="${x}" cy="${y}" r=".17" fill="#fff" opacity=".85"/></g>`;
+    }));
+    $('luToks').innerHTML = s;
+    if (g.rolls !== seen) { if (seen >= 0 && g.rolls) Snd.p('dice'); seen = g.rolls; }
+    $('luDie').innerHTML = g.die ? `<span class="dieface">${Array.from({ length: 9 }, (_, k) => `<i${PIPS[g.die].includes(k) ? ' class="on"' : ''}></i>`).join('')}</span><span>${esc(g.note || '')}</span>` : '';
+    $('luBan').innerHTML = g.over && V.summary.length ? `<span>${S.text(V.summary.find(e => e.p === g.winner) || V.summary[0])}</span>` : '';
+    $('luAct').hidden = !S.turn;
+    $('luRoll').hidden = g.can.length > 0;
+    $('luHint').textContent = g.can.length ? 'Tap a ringed token to move it.' : 'A six brings a token out and gives another roll.';
+    return '';
+  },
+};
+Club.register({
+  id: 'ludo', cat: 'board', name: 'Ludo', tag: 'Race four tokens home. Roll a six to come out, capture your rivals.', min: 2, max: 4, soloBots: 3, roundWord: 'Game', levels: true,
+  art: () => ['p0', 'p1', 'p2'].map(c => `<div class="disc ${c}"></div>`).join(''),
+  rules: `<p><b>Goal:</b> be the first to bring all four tokens to the centre.</p>
+    <ol><li>Press <b>Roll the dice</b> on your turn. You need a <b>six</b> to bring a token out of your yard.</li>
+    <li>Tap a ringed token to move it. If only one move is possible it happens by itself.</li>
+    <li>Landing on a rival token sends it back to its yard. Star squares and start squares are safe.</li>
+    <li>A six gives another roll, but three sixes in a row lose the turn.</li>
+    <li>You need the exact number to reach the centre.</li></ol>`,
+  round, view, ui,
+  _test: { TRACK, movable, apply },
+});
+})();
+
+/* ---------- Bingo (75 balls) ---------- */
+(function () {
+const LINES = (() => { const L = []; for (let i = 0; i < 5; i++) { L.push([0,1,2,3,4].map(k => i * 5 + k)); L.push([0,1,2,3,4].map(k => k * 5 + i)); } L.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20], [0, 4, 20, 24]); return L; })();
+const letter = v => 'BINGO'[Math.floor((v - 1) / 15)];
+function makeCard() {
+  const cols = [0, 1, 2, 3, 4].map(c => shuffle(Array.from({ length: 15 }, (_, k) => c * 15 + k + 1)).slice(0, 5).sort((a, b) => a - b));
+  const card = []; for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) card.push(r === 2 && c === 2 ? 0 : cols[c][r]);
+  return card;
+}
+const lineOf = (card, called) => LINES.find(l => l.every(k => card[k] === 0 || called.has(card[k])));
+const toGo = (card, called) => Math.min(...LINES.map(l => l.filter(k => card[k] !== 0 && !called.has(card[k])).length));
+async function round(G, io) {
+  const P = G.players, balls = shuffle(Array.from({ length: 75 }, (_, k) => k + 1));
+  const B = G.bn = { cards: P.map(makeCard), called: [], winners: [], over: false, lines: {} };
+  io.line('Get ready. The caller starts now.'); io.render(); await io.sleep(1800);
+  const seen = new Set();
+  while (!B.over && balls.length) {
+    const v = balls.pop(); B.called.push(v); seen.add(v);
+    P.forEach((p, i) => { const l = lineOf(B.cards[i], seen); if (l) { B.winners.push(i); B.lines[i] = l; } });
+    if (B.winners.length) { B.over = true; break; }
+    io.render(); await io.sleep(2600);
+  }
+  B.over = true;
+  winRound(G, B.winners);
+  for (const i of B.winners) io.ev(P[i], 'calls BINGO!', 'call BINGO!');
+  io.render();
+}
+function view(G) {
+  const B = G.bn;
+  if (!B || B.cards.length !== G.players.length) return { called: [], togo: G.players.map(() => 5), winners: [], over: false, lines: {}, cards: null };
+  const seen = new Set(B.called);
+  return { called: B.called, togo: B.cards.map(c => toGo(c, seen)), winners: B.winners, over: B.over, lines: B.lines, cards: B.over ? B.cards : null };
+}
+let last = 0;
+const ui = {
+  mount(stage, ctl) {
+    last = 0;
+    stage.innerHTML = `<section class="table bn-wrap"><div class="bn-call"><div class="bn-ball" id="bnBall" aria-live="assertive"></div><div class="bn-recent" id="bnRecent"></div></div><div class="bn-card" id="bnCard" aria-label="Your bingo card"></div><div class="bn-players" id="bnPlayers"></div><div class="banner" id="bnBan" aria-live="polite"></div></section>`;
+    ctl.innerHTML = '<div class="act"><p class="hint bt-hint">Numbers are marked for you. A full line, a diagonal or the four corners wins.</p></div>';
+  },
+  update(S) {
+    const V = S.V, g = V.g, seen = new Set(g.called), v = g.called[g.called.length - 1];
+    if (g.called.length !== last) { if (g.called.length > last) Snd.p('pop'); last = g.called.length; }
+    $('bnBall').innerHTML = v ? `<small>${letter(v)}</small><b>${v}</b>` : '<b>…</b>';
+    $('bnRecent').innerHTML = g.called.slice(-6, -1).reverse().map(x => `<span>${letter(x)}${x}</span>`).join('') + (g.called.length ? `<em>${g.called.length} called</em>` : '<em>Get ready</em>');
+    const card = S.my && S.my.card ? S.my.card : null, line = g.lines[S.me] || [];
+    $('bnCard').innerHTML = card ? 'BINGO'.split('').map(c => `<i>${c}</i>`).join('') + card.map((x, k) => `<span class="${x === 0 || seen.has(x) ? 'on' : ''}${line.includes(k) ? ' win' : ''}">${x || '★'}</span>`).join('') : '<p class="hint">You are watching. Take a seat to get a card next round.</p>';
+    $('bnPlayers').innerHTML = V.seats.map((s, i) => `<span class="${g.winners.includes(i) ? 'won' : g.togo[i] === 1 ? 'near' : ''}"><b>${esc(S.nameOf(i))}</b>${g.winners.includes(i) ? 'BINGO!' : g.over ? (s.w || 0) + ' wins' : g.togo[i] + ' to go'}</span>`).join('');
+    $('bnBan').innerHTML = g.over && V.summary.length ? V.summary.map(e => `<span>${S.text(e)}</span>`).join('') : '';
+    return '';
+  },
+};
+Club.register({
+  id: 'bingo', cat: 'group', name: 'Bingo', tag: 'The caller draws numbers. First full line wins. Great for groups.', min: 2, max: 12, soloBots: 4, roundWord: 'Round', noChips: true,
+  art: () => ['B', 'I', 'N'].map(c => `<div class="ltile">${c}</div>`).join(''),
+  rules: `<p><b>Goal:</b> be the first to complete a line on your card.</p>
+    <ol><li>Everyone gets a different 5 by 5 card. The centre square is free.</li>
+    <li>The caller draws one number every few seconds. Matching squares are marked for you.</li>
+    <li>A full row, column, diagonal or the four corners wins.</li>
+    <li>Players who complete a line on the same number share the win.</li></ol>`,
+  round, view, ui, priv: (G, i) => ({ card: G.bn && G.bn.cards[i] ? G.bn.cards[i] : null }),
+  _test: { makeCard, lineOf, toGo },
+});
+})();
+
+/* ---------- Rummy (7 cards) ---------- */
+(function () {
+const ANTE = 20, HAND = 7;
+const LAB = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SUI = ['♠', '♥', '♦', '♣'];
+const rank = c => c >> 2, suit = c => c & 3;
+const cardH = (c, cls) => faceHTML(LAB[rank(c)], SUI[suit(c)], suit(c) === 1 || suit(c) === 2, cls);
+const pts = c => Math.min(10, rank(c) + 1);
+// Best way to group a hand: sets of 3 or 4 of a rank, or runs of 3+ in a suit.
+function best(hand) {
+  const melds = [];
+  for (let r = 0; r < 13; r++) { const g = hand.filter(c => rank(c) === r); if (g.length >= 3) { melds.push(g); if (g.length === 4) for (let k = 0; k < 4; k++) melds.push(g.filter((_, j) => j !== k)); } }
+  for (let s = 0; s < 4; s++) {
+    const g = hand.filter(c => suit(c) === s).sort((a, b) => a - b);
+    for (let a = 0; a < g.length; a++) { const run = [g[a]]; for (let b = a + 1; b < g.length && rank(g[b]) === rank(run[run.length - 1]) + 1; b++) { run.push(g[b]); if (run.length >= 3) melds.push(run.slice()); } }
+  }
+  const total = hand.reduce((s, c) => s + pts(c), 0);
+  let top = { dead: total, groups: [] };
+  const go = (from, used, got, groups) => {
+    if (total - got < top.dead) top = { dead: total - got, groups: groups.slice() };
+    for (let m = from; m < melds.length; m++) {
+      if (melds[m].some(c => used.has(c))) continue;
+      melds[m].forEach(c => used.add(c)); groups.push(melds[m]);
+      go(m + 1, used, got + melds[m].reduce((s, c) => s + pts(c), 0), groups);
+      groups.pop(); melds[m].forEach(c => used.delete(c));
+    }
+  };
+  go(0, new Set(), 0, []);
+  return top;
+}
+const near = (h, c) => h.reduce((s, d) => s + (d === c ? 0 : rank(d) === rank(c) ? 2 : suit(d) === suit(c) && Math.abs(rank(d) - rank(c)) === 1 ? 2 : suit(d) === suit(c) && Math.abs(rank(d) - rank(c)) === 2 ? 1 : 0), 0);
+function bestDiscard(hand, banned) {
+  return hand.filter(c => c !== banned).map(c => { const rest = hand.filter(d => d !== c); const b = best(rest); return { c, v: b.dead * 3 - rest.reduce((s, d) => s + near(rest, d), 0) + Math.random() }; }).sort((a, b) => a.v - b.v)[0].c;
+}
+async function round(G, io) {
+  const P = G.players, n = P.length, deck = shuffle([...Array(52).keys()]);
+  const R = G.rm = { draw: deck, disc: [], hands: P.map(() => []), turn: (G.round - 1) % n, stage: 'draw', over: false, winner: -1, taken: -1, turns: 0 };
+  for (let i = 0; i < n; i++) for (let k = 0; k < HAND; k++) R.hands[i].push(R.draw.pop());
+  R.disc.push(R.draw.pop());
+  io.render(); await io.sleep(500);
+  while (!R.over) {
+    const i = R.turn, p = P[i], hand = R.hands[i];
+    R.stage = 'draw'; R.taken = -1; io.render();
+    const a = await io.turn(p, {}, {
+      auto: { t: 'draw' },
+      validate: x => (x && x.t === 'draw' ? { t: 'draw' } : x && x.t === 'take' && R.disc.length ? { t: 'take' } : null),
+      bot: () => { const top = R.disc[R.disc.length - 1]; if (top === undefined || (G.level === 0 && Math.random() < 0.7)) return { t: 'draw' }; const with_ = hand.concat(top), d = bestDiscard(with_, top); return best(with_.filter(c => c !== d)).dead < best(hand).dead ? { t: 'take' } : { t: 'draw' }; },
+      think: 600 + Math.random() * 400 });
+    if (a.t === 'take') { const c = R.disc.pop(); hand.push(c); R.taken = c; io.ev(p, `takes ${LAB[rank(c)]}${SUI[suit(c)]}`, `take ${LAB[rank(c)]}${SUI[suit(c)]}`); }
+    else {
+      if (!R.draw.length) { const keep = R.disc.pop(); R.draw = shuffle(R.disc); R.disc = keep === undefined ? [] : [keep]; }
+      hand.push(R.draw.length ? R.draw.pop() : R.disc.pop()); io.ev(p, 'draws a card', 'draw a card');
+    }
+    R.stage = 'drop'; io.render();
+    const banned = R.taken;
+    const b = await io.turn(p, {}, {
+      auto: { t: 'drop', id: hand[hand.length - 1] === banned ? hand[0] : hand[hand.length - 1] },
+      validate: x => (x && x.t === 'drop' && hand.includes(x.id) && x.id !== banned ? { t: 'drop', id: x.id } : null),
+      bot: () => ({ t: 'drop', id: G.level === 0 && Math.random() < 0.15 ? hand.filter(c => c !== banned)[rnd(hand.length - 1)] : bestDiscard(hand, banned) }),
+      think: 600 + Math.random() * 400 });
+    hand.splice(hand.indexOf(b.id), 1); R.disc.push(b.id); R.turns++;
+    io.ev(p, `discards ${LAB[rank(b.id)]}${SUI[suit(b.id)]}`, `discard ${LAB[rank(b.id)]}${SUI[suit(b.id)]}`);
+    if (best(hand).dead === 0) { R.over = true; R.winner = i; io.ev(p, 'declares Rummy!', 'declare Rummy!'); break; }
+    if (R.turns >= 40 * n) { R.over = true; const d = R.hands.map(h => best(h).dead); R.winner = d.indexOf(Math.min(...d)); break; }
+    R.turn = (i + 1) % n; io.render(); await io.sleep(350);
+  }
+  settlePot(G, ANTE, [R.winner]); potSummary(G); io.render();
+}
+function view(G) {
+  const R = G.rm;
+  if (!R || R.hands.length !== G.players.length) return { counts: G.players.map(() => 0), turn: -1, stage: 'draw', top: -1, left: 0, over: false, show: null, delta: [] };
+  return { counts: R.hands.map(h => h.length), turn: R.over ? -1 : R.turn, stage: R.stage, top: R.disc.length ? R.disc[R.disc.length - 1] : -1, left: R.draw.length,
+    over: R.over, winner: R.winner, show: R.over ? R.hands[R.winner] : null, delta: G.players.map(p => (R.over ? p.delta || 0 : 0)) };
+}
+const grouped = hand => { const b = best(hand), used = new Set(b.groups.flat()); return { groups: b.groups, rest: hand.filter(c => !used.has(c)).sort((x, y) => suit(x) - suit(y) || rank(x) - rank(y)), dead: b.dead }; };
+let S0 = null;
+const ui = {
+  mount(stage, ctl) {
+    stage.innerHTML = `<section class="table rs"><div class="bt-opps" id="rmyOpps"></div><div class="rs-mid"><button type="button" class="rs-pile" id="rmyDraw" aria-label="Draw from the deck"><div class="card back"></div><span id="rmyLeft"></span></button><button type="button" class="rmy-disc" id="rmyTake" aria-label="Take the top discard"></button></div><div class="rmy-show" id="rmyShow"></div><div class="banner" id="rmyBan" aria-live="polite"></div><div class="rmy-hand" id="rmyHand" aria-label="Your cards"></div></section>`;
+    ctl.innerHTML = '<div class="act" id="rmyAct"><p class="hint bt-hint" id="rmyHint"></p></div>';
+    $('rmyDraw').onclick = () => { if (S0 && S0.turn && S0.V.g.stage === 'draw') S0.send({ t: 'draw' }); };
+    $('rmyTake').onclick = () => { if (S0 && S0.turn && S0.V.g.stage === 'draw') S0.send({ t: 'take' }); };
+    $('rmyHand').onclick = e => { const b = e.target.closest('[data-c]'); if (b && S0 && S0.turn && S0.V.g.stage === 'drop') S0.send({ t: 'drop', id: +b.dataset.c }); };
+  },
+  update(S) {
+    S0 = S;
+    const V = S.V, g = V.g, hand = S.my && S.my.h ? S.my.h : [];
+    $('rmyOpps').innerHTML = plates(S, { turn: g.turn, delta: g.delta, doing: 'Playing…', extra: i => g.counts[i] + ' cards' });
+    $('rmyLeft').textContent = g.left ? g.left + ' left' : '';
+    $('rmyTake').innerHTML = g.top >= 0 ? cardH(g.top, 'big') : '';
+    const drawing = !!S.turn && g.stage === 'draw', dropping = !!S.turn && g.stage === 'drop';
+    $('rmyDraw').classList.toggle('ready', drawing); $('rmyTake').classList.toggle('ready', drawing && g.top >= 0);
+    const m = grouped(hand), btn = c => `<button type="button" class="bt-card${dropping ? ' ok' : ''}" data-c="${c}">${cardH(c)}</button>`;
+    $('rmyHand').innerHTML = m.groups.map(gr => `<div class="rmy-meld">${gr.map(btn).join('')}</div>`).join('') + m.rest.map(btn).join('');
+    $('rmyShow').innerHTML = g.over && g.show ? `<span>${esc(S.nameOf(g.winner))}: winning hand</span><div class="rmy-meld">${grouped(g.show).groups.flat().concat(grouped(g.show).rest).map(c => cardH(c)).join('')}</div>` : '';
+    $('rmyBan').innerHTML = g.over && V.summary.length ? `<span>${S.text(V.summary.find(e => e.p === g.winner) || V.summary[0])}</span>` : '';
+    $('rmyHint').textContent = drawing ? 'Draw from the deck, or take the face-up card.' : dropping ? 'Tap a card to discard it. Grouped cards are already matched.' : hand.length ? (m.dead ? `${m.dead} points still unmatched.` : 'All matched.') : '';
+    return '';
+  },
+};
+Club.register({
+  id: 'rummy', cat: 'card', name: 'Rummy', tag: 'Draw and discard until every card is in a set or a run.', min: 2, max: 4, soloBots: 2, roundWord: 'Round', levels: true,
+  art: () => ['7♠', '8♠', '9♠'].map(c => `<div class="ltile">${c}</div>`).join(''),
+  rules: `<p><b>Goal:</b> be the first to match all seven of your cards.</p>
+    <ol><li>On your turn draw one card from the deck, or take the face-up discard.</li>
+    <li>Then discard one card. You cannot throw back the card you just took.</li>
+    <li>A <b>set</b> is three or four cards of the same number. A <b>run</b> is three or more in a row of the same suit (ace is low).</li>
+    <li>Matched cards are grouped for you. When all seven are matched you win the pot.</li></ol>`,
+  round, view, ui, priv: (G, i) => ({ h: G.rm && G.rm.hands[i] ? G.rm.hands[i] : [] }),
+  _test: { best },
+});
+})();
+
+/* ---------- Draw and Guess: one draws, the others pick what it is ---------- */
+(function () {
+const INK = ['#1d1d28', '#e0443c', '#2f7de0', '#2f9e55', '#f0a020', '#8a4ad8'];
+const MAXPTS = 1800, TIME = 120000;
+// Line drawings the computer players can make. [colour, x, y, x, y, ...] on a 100 x 100 sheet.
+const ring = (col, x, y, rx, ry = rx, a = 0, b = 360) => { const s = [col]; for (let t = a; t <= b; t += 20) s.push(Math.round(x + Math.cos(t * Math.PI / 180) * rx), Math.round(y + Math.sin(t * Math.PI / 180) * ry)); return s; };
+const l = (col, ...p) => [col, ...p];
+const ART_LINES = {
+  sun: [ring(4, 50, 50, 18), ...[0,45,90,135,180,225,270,315].map(a => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180); return l(4, Math.round(50 + c * 25), Math.round(50 + s * 25), Math.round(50 + c * 38), Math.round(50 + s * 38)); })],
+  house: [l(0,25,85,25,48,75,48,75,85,25,85), l(1,18,52,50,20,82,52), l(2,44,85,44,64,57,64,57,85), l(2,31,56,40,56,40,66,31,66,31,56)],
+  tree: [l(0,45,90,45,60), l(0,56,90,56,60), ring(3,50,40,26), l(0,30,90,72,90)],
+  fish: [ring(2,45,50,26,17), l(2,70,50,88,34,88,66,70,50), ring(0,32,45,2), l(2,50,38,56,50,50,62)],
+  cat: [ring(0,50,55,26,23), l(0,28,42,30,18,44,34), l(0,56,34,70,18,72,42), ring(0,40,50,3), ring(0,60,50,3), l(1,47,60,53,60,50,64,47,60), l(0,30,60,10,56), l(0,30,66,12,70), l(0,70,60,90,56), l(0,70,66,88,70)],
+  car: [l(1,10,70,10,55,28,52,38,36,66,36,78,52,92,56,92,70,10,70), ring(0,28,72,9), ring(0,72,72,9), l(2,42,40,42,52,66,52)],
+  flower: [ring(4,50,35,8), ring(1,50,17,10), ring(1,68,35,10), ring(1,50,53,10), ring(1,32,35,10), l(3,50,63,50,92), l(3,50,80,66,70)],
+  star: [l(4,50,12,60,38,88,40,66,58,74,86,50,70,26,86,34,58,12,40,40,38,50,12)],
+  boat: [l(0,12,62,88,62,72,80,28,80,12,62), l(0,50,62,50,15), l(1,50,18,78,55,50,55), l(2,4,86,20,82,36,86,52,82,68,86,84,82,96,86)],
+  apple: [ring(1,40,56,20,24), ring(1,60,56,20,24), l(0,50,34,54,18), ring(3,64,22,10,5)],
+  snail: [ring(0,58,52,22), ring(0,60,54,12), ring(0,60,54,4), l(3,86,74,24,74,14,52,22,50,34,70,36,74), l(0,16,52,10,36), l(0,22,50,24,34)],
+  umbrella: [ring(1,50,50,38,34,180,360), l(1,12,50,88,50), l(0,50,50,50,84), ring(0,43,84,7,7,0,180)],
+  balloon: [ring(5,50,34,22,26), l(5,46,60,54,60,50,66), l(0,50,66,44,76,56,86,50,96)],
+  ladder: [l(0,34,10,34,92), l(0,66,10,66,92), ...[22,36,50,64,78].map(y => l(0,34,y,66,y))],
+  glasses: [ring(0,29,52,17), ring(0,71,52,17), l(0,46,50,54,50), l(0,12,50,4,34), l(0,88,50,96,34)],
+  mountain: [l(0,5,82,36,28,55,60,68,40,95,82,5,82), l(2,28,42,36,48,44,42), ring(4,80,20,9)],
+  heart: [l(1,50,84,16,50,14,32,26,22,40,24,50,38,60,24,74,22,86,32,84,50,50,84)],
+  moon: [ring(4,52,50,34,34,60,300), ring(4,69,50,29,30,86,274)],
+  spider: [ring(0,50,52,14), ring(0,50,34,8), ...[[-1,30],[-1,46],[-1,62],[-1,76],[1,30],[1,46],[1,62],[1,76]].map(([d, y]) => l(0,50 + d * 12, 52, 50 + d * 28, y, 50 + d * 40, y + 12))],
+  kite: [l(5,50,8,74,36,50,70,26,36,50,8), l(5,50,8,50,70), l(5,26,36,74,36), l(0,50,70,58,80,44,86,56,96)],
+};
+const MORE = 'rabbit bridge castle dragon guitar island rocket violin wizard anchor basket candle engine hammer jacket kettle lemon mirror needle pepper saddle table whistle camera carpet cookie dolphin eagle finger helmet jigsaw lantern monkey penguin pillow pumpkin rainbow teapot trophy unicorn volcano zipper blanket compass diamond feather giraffe pancake squirrel turtle ticket'.split(' ');
+const POOL = Object.keys(ART_LINES).concat(MORE);
+function clean(a) {
+  if (!a || a.t !== 'drawing' || !Array.isArray(a.s)) return null;
+  let total = 0; const out = [];
+  for (const s of a.s.slice(0, 200)) {
+    if (!Array.isArray(s) || s.length < 3) continue;
+    const n = [Math.max(0, Math.min(INK.length - 1, s[0] | 0))];
+    for (let k = 1; k + 1 < s.length && total < MAXPTS; k += 2, total++) n.push(Math.max(0, Math.min(100, Math.round(+s[k] || 0))), Math.max(0, Math.min(100, Math.round(+s[k + 1] || 0))));
+    if (n.length >= 3) out.push(n);
+  }
+  return { t: 'drawing', s: out, w: typeof a.w === 'string' ? a.w : '' };
+}
+async function round(G, io) {
+  const P = G.players, n = P.length;
+  const D = G.dr = { drawer: 0, phase: 'draw', word: '', strokes: [], opts: [], pts: P.map(() => 0), picks: {}, over: false, answer: '', turn: -1, num: 0 };
+  const used = new Set(), drawable = Object.keys(ART_LINES);
+  for (let k = 0; k < n; k++) {
+    const i = (G.round - 1 + k) % n, p = P[i], bot = !p.human || G.demo;
+    const pool = (bot ? drawable : POOL).filter(w => !used.has(w));
+    D.word = pool[rnd(pool.length)]; used.add(D.word);
+    Object.assign(D, { drawer: i, phase: 'draw', strokes: [], opts: [], picks: {}, answer: '', turn: i, num: D.num + 1 });
+    io.render();
+    const art = await io.turn(p, {}, { auto: { t: 'drawing', s: [] }, timeout: TIME, validate: clean, bot: () => ({ t: 'drawing', s: ART_LINES[D.word] }), think: 900 });
+    D.strokes = art.s;
+    if (!D.strokes.length) { io.ev(p, 'did not draw anything', 'did not draw anything'); continue; }
+    const opts = shuffle([D.word, ...shuffle(POOL.filter(w => w !== D.word)).slice(0, 5)]);
+    D.opts = opts; D.phase = 'guess'; D.turn = -1; io.render(); await io.sleep(bot ? 2600 : 600);
+    let right = 0;
+    for (let m = 1; m < n; m++) {
+      const j = (i + m) % n, q = P[j];
+      D.turn = j; io.render();
+      const g = await io.turn(q, {}, { auto: { t: 'guess', w: '' }, timeout: 60000, validate: x => (x && x.t === 'guess' && D.opts.includes(x.w) ? { t: 'guess', w: x.w } : null),
+        bot: () => ({ t: 'guess', w: Math.random() < [0.4, 0.6, 0.8][G.level] ? D.word : D.opts.filter(w => w !== D.word)[rnd(D.opts.length - 1)] }), think: 1200 });
+      const ok = g.w === D.word; D.picks[j] = ok;
+      if (ok) { D.pts[j] += right ? 2 : 3; D.pts[i] += 1; right++; }
+      io.ev(q, ok ? 'guesses right' : 'guesses wrong', ok ? 'guess right' : 'guess wrong');
+    }
+    D.phase = 'reveal'; D.turn = -1; D.answer = D.word;
+    io.line(`It was “${D.word}”.`); io.render(); await io.sleep(3200);
+  }
+  D.over = true; D.phase = 'reveal'; D.turn = -1;
+  const top = Math.max(...D.pts);
+  winRound(G, top > 0 ? D.pts.map((v, i) => (v === top ? i : -1)).filter(i => i >= 0) : []);
+  io.render();
+}
+function view(G) {
+  const D = G.dr;
+  if (!D || D.pts.length !== G.players.length) return { drawer: -1, phase: 'draw', strokes: [], opts: [], pts: G.players.map(() => 0), picks: {}, over: false, answer: '', turn: -1, num: 0 };
+  return { drawer: D.drawer, phase: D.phase, strokes: D.strokes, opts: D.opts, pts: D.pts, picks: D.picks, over: D.over, answer: D.answer, turn: D.turn, num: D.num };
+}
+const priv = (G, i) => ({ word: G.dr && G.dr.drawer === i ? G.dr.word : '' });
+let S0 = null, mine = [], ink = 0, live = null, shown = '', anim = 0;
+const cv = () => $('drCv');
+function paintLines(strokes, upto = Infinity) {
+  const c = cv(); if (!c) return;
+  const x = c.getContext('2d'), k = c.width / 100;
+  x.fillStyle = '#fffdf6'; x.fillRect(0, 0, c.width, c.height);
+  x.lineCap = 'round'; x.lineJoin = 'round'; x.lineWidth = c.width / 80;
+  let left = upto;
+  for (const s of strokes) {
+    if (left <= 0) break;
+    x.strokeStyle = INK[s[0]]; x.beginPath(); x.moveTo(s[1] * k, s[2] * k);
+    x.lineTo(s[1] * k + 0.1, s[2] * k);
+    for (let i = 3; i + 1 < s.length && left > 0; i += 2, left--) x.lineTo(s[i] * k, s[i + 1] * k);
+    x.stroke();
+  }
+}
+function replay(strokes) {
+  cancelAnimationFrame(anim);
+  const total = strokes.reduce((a, s) => a + s.length / 2, 0), t0 = performance.now(), dur = Math.min(2200, total * 22);
+  const f = t => { const q = (t - t0) / dur; if (q >= 1) { paintLines(strokes); return; } paintLines(strokes, Math.ceil(total * q)); anim = requestAnimationFrame(f); };
+  anim = requestAnimationFrame(f);
+}
+const canDraw = () => S0 && S0.turn && S0.V.g.phase === 'draw' && S0.V.g.drawer === S0.me;
+const at = e => { const r = cv().getBoundingClientRect(); return [Math.max(0, Math.min(100, Math.round((e.clientX - r.left) / r.width * 100))), Math.max(0, Math.min(100, Math.round((e.clientY - r.top) / r.height * 100)))]; };
+const count = () => mine.reduce((a, s) => a + (s.length - 1) / 2, 0);
+const ui = {
+  mount(stage, ctl) {
+    mine = []; ink = 0; live = null; shown = '';
+    stage.innerHTML = `<section class="table dr-wrap"><div class="bn-players" id="drPlayers"></div><div class="dr-word" id="drWord" aria-live="polite"></div><canvas id="drCv" class="dr-cv" width="500" height="500" aria-label="Drawing sheet"></canvas><div class="banner" id="drBan" aria-live="polite"></div></section>`;
+    ctl.innerHTML = `<div class="act" id="drAct" hidden><div class="dr-tools" id="drTools">${INK.map((c, i) => `<button type="button" class="dr-ink" data-ink="${i}" style="--ink:${c}" aria-label="Colour ${i + 1}"></button>`).join('')}<button type="button" class="pill" id="drUndo">Undo</button><button type="button" class="pill" id="drClear">Clear</button><button type="button" class="b gold" id="drDone">Done</button></div><div class="betrow" id="drOpts"></div><p class="hint bt-hint" id="drHint"></p></div>`;
+    const c = cv();
+    c.onpointerdown = e => { if (!canDraw() || count() >= MAXPTS) return; e.preventDefault(); c.setPointerCapture(e.pointerId); live = [ink, ...at(e)]; mine.push(live); paintLines(mine); };
+    c.onpointermove = e => { if (!live || count() >= MAXPTS) return; const [x, y] = at(e), n = live.length; if (Math.abs(x - live[n - 2]) + Math.abs(y - live[n - 1]) < 2) return; live.push(x, y); paintLines(mine); };
+    c.onpointerup = c.onpointercancel = () => { live = null; };
+    $('drTools').onclick = e => {
+      const k = e.target.closest('[data-ink]'); if (k) { ink = +k.dataset.ink; ui.update(S0); return; }
+      if (e.target.id === 'drUndo') { mine.pop(); paintLines(mine); }
+      if (e.target.id === 'drClear') { mine = []; paintLines(mine); }
+      if (e.target.id === 'drDone') { if (!mine.length) { $('drHint').textContent = 'Draw something first.'; return; } S0.send({ t: 'drawing', s: mine }); }
+    };
+    $('drOpts').onclick = e => { const b = e.target.closest('[data-w]'); if (b && S0.turn) S0.send({ t: 'guess', w: b.dataset.w }); };
+    paintLines([]);
+  },
+  update(S) {
+    S0 = S;
+    const V = S.V, g = V.g, me = S.me, iDraw = g.drawer === me;
+    $('drPlayers').innerHTML = V.seats.map((s, i) => `<span class="${i === g.turn ? 'near' : ''}"><b>${i === g.drawer ? '✏️ ' : ''}${esc(S.nameOf(i))}</b>${g.pts[i]} pts${g.picks[i] === true ? ' ✓' : g.picks[i] === false ? ' ✗' : ''}</span>`).join('');
+    const word = iDraw && S.my && S.my.word ? S.my.word : '';
+    $('drWord').innerHTML = g.phase === 'reveal' && g.answer ? `It was <b>${esc(g.answer)}</b>` : iDraw ? (word ? `Draw: <b>${esc(word)}</b>` : 'Your drawing') : g.phase === 'draw' ? (g.drawer >= 0 ? `${esc(S.nameOf(g.drawer))} is drawing…` : '') : `What did ${esc(S.nameOf(g.drawer))} draw?`;
+    const key = g.num + '|' + (g.strokes.length ? 'art' : 'blank');
+    if (key !== shown) {
+      const fresh = shown.split('|')[0] !== String(g.num);
+      shown = key;
+      if (fresh && !g.strokes.length) { mine = []; live = null; paintLines([]); }
+      else if (g.strokes.length) { if (iDraw) paintLines(g.strokes); else replay(g.strokes); }
+    }
+    const drawing = canDraw(), guessing = !!S.turn && g.phase === 'guess';
+    cv().classList.toggle('on', drawing);
+    $('drAct').hidden = !drawing && !guessing;
+    $('drTools').hidden = !drawing; $('drOpts').hidden = !guessing;
+    $('drTools').querySelectorAll('[data-ink]').forEach(b => b.classList.toggle('on', +b.dataset.ink === ink));
+    if (guessing) $('drOpts').innerHTML = g.opts.map(w => `<button type="button" class="pill" data-w="${w}">${w}</button>`).join('');
+    $('drHint').textContent = drawing ? 'Draw with a finger or mouse, then press Done. No letters or numbers.' : guessing ? 'Pick the word.' : '';
+    $('drBan').innerHTML = g.over && V.summary.length ? V.summary.map(e => `<span>${S.text(e)}</span>`).join('') : '';
+    return '';
+  },
+};
+Club.register({
+  id: 'drawguess', cat: 'group', cats: ['word'], name: 'Draw and Guess', tag: 'One player draws the secret word. Everyone else guesses it.', min: 2, max: 8, soloBots: 2, roundWord: 'Round', noChips: true, levels: true,
+  art: () => ['✏', '?', '!'].map(c => `<div class="ltile">${c}</div>`).join(''),
+  rules: `<p><b>Goal:</b> score the most points by drawing clearly and guessing well.</p>
+    <ol><li>Players take turns to draw. Only the artist sees the secret word.</li>
+    <li>Draw it without letters or numbers, then press <b>Done</b> (you have two minutes).</li>
+    <li>The others pick the word from six choices, one at a time.</li>
+    <li>The first right guess scores 3, later ones 2. The artist gets 1 for each right guess.</li>
+    <li>Computer players can draw simple pictures; their guesses of your drawing are partly luck.</li></ol>`,
+  round, view, ui, priv,
+  _test: { clean, ART_LINES },
+});
+})();
+
+/* ---------- Werewolf ----------
+   Everyone who is alive is asked at night, whatever their role, so waiting for
+   a move never gives away who the wolves are. */
+(function () {
+const ICON = { wolf: '🐺', seer: '🔮', doctor: '🩺', villager: '🧑‍🌾' };
+const TITLE = { wolf: 'Werewolf', seer: 'Seer', doctor: 'Doctor', villager: 'Villager' };
+const rolesFor = n => { const w = n >= 12 ? 3 : n >= 7 ? 2 : 1, r = Array(w).fill('wolf').concat('seer'); if (n >= 6) r.push('doctor'); while (r.length < n) r.push('villager'); return r; };
+const winnerOf = (roles, alive) => { const w = roles.filter((r, i) => r === 'wolf' && alive[i]).length, o = alive.filter(Boolean).length - w; return w === 0 ? 'village' : w >= o ? 'wolves' : ''; };
+// Most picked seat; a tie gives -1 unless first = true.
+function tally(picks, first) {
+  const c = {}; for (const t of picks) if (t >= 0) c[t] = (c[t] || 0) + 1;
+  const top = Math.max(0, ...Object.values(c)), best = Object.keys(c).filter(k => c[k] === top).map(Number);
+  return !top ? -1 : best.length === 1 || first ? best[rnd(best.length)] : -1;
+}
+async function round(G, io) {
+  const P = G.players, n = P.length;
+  const W = G.ww = { roles: shuffle(rolesFor(n)), alive: P.map(() => true), phase: 'start', day: 0, turn: -1, news: 'Check your role. Keep it secret!', votes: {}, seen: P.map(() => ({})), over: false, side: '', lastSave: -1 };
+  const living = () => W.alive.map((a, i) => (a ? i : -1)).filter(i => i >= 0);
+  const pickOne = l => (l.length ? l[rnd(l.length)] : -1);
+  const ask = async (i, targets, botPick, ms) => {
+    W.turn = i; io.render();
+    const a = await io.turn(P[i], { targets }, { auto: { t: 'pick', to: -1 }, timeout: ms, validate: x => (x && x.t === 'pick' && targets.includes(x.to) ? { t: 'pick', to: x.to } : null), bot: () => ({ t: 'pick', to: botPick() }), think: 500 });
+    return a.to;
+  };
+  io.render(); await io.sleep(2500);
+  while (!W.over) {
+    W.day++; W.phase = 'night'; W.votes = {}; W.news = `Night ${W.day}. Everyone takes a secret turn.`; io.render(); await io.sleep(1200);
+    const wolfPicks = []; let saved = -1;
+    for (const i of living()) {
+      const role = W.roles[i], others = living().filter(j => j !== i);
+      const targets = role === 'doctor' ? living().filter(j => j !== W.lastSave) : role === 'wolf' ? others.filter(j => W.roles[j] !== 'wolf') : others;
+      const to = await ask(i, targets, () => (role === 'seer' ? pickOne(targets.filter(j => !(j in W.seen[i]))) : pickOne(targets)), 60000);
+      if (role === 'wolf') wolfPicks.push(to);
+      else if (role === 'doctor') saved = to;
+      else if (role === 'seer' && to >= 0) W.seen[i][to] = W.roles[to] === 'wolf';
+    }
+    W.lastSave = saved;
+    const victim = tally(wolfPicks, true);
+    if (victim >= 0 && victim !== saved) { W.alive[victim] = false; W.news = 'The wolves struck in the night.'; io.ev(P[victim], `was taken by the wolves. They were a ${TITLE[W.roles[victim]]}.`, `were taken by the wolves. You were a ${TITLE[W.roles[victim]]}.`); W.victim = victim; }
+    else { W.news = 'Quiet night. Nobody was taken.'; io.line('Quiet night. Nobody was taken.'); W.victim = -1; }
+    W.side = winnerOf(W.roles, W.alive);
+    if (W.side) break;
+    W.phase = 'day'; io.render();
+    for (const i of living()) {
+      const to = await ask(i, living().filter(j => j !== i), () => {
+        const others = living().filter(j => j !== i), wolf = W.roles[i] === 'wolf';
+        const found = others.filter(j => W.seen[i][j] === true);
+        if (found.length) return found[0];
+        const ok = wolf ? others.filter(j => W.roles[j] !== 'wolf') : others.filter(j => W.seen[i][j] !== false);
+        const lead = tally(Object.values(W.votes), true);
+        return ok.includes(lead) && Math.random() < 0.55 ? lead : pickOne(ok.length ? ok : others);
+      }, 120000);
+      W.votes[i] = to;
+      if (to >= 0) io.line(`${P[i].human ? 'A player' : P[i].name} has voted.`);
+    }
+    const out = tally(Object.values(W.votes));
+    W.phase = 'result'; W.turn = -1; W.victim = out;
+    if (out >= 0) { W.alive[out] = false; W.news = 'The village has voted.'; io.ev(P[out], `is voted out. They were a ${TITLE[W.roles[out]]}.`, `are voted out. You were a ${TITLE[W.roles[out]]}.`); }
+    else { W.news = 'The vote was tied. Nobody leaves.'; io.line(W.news); }
+    io.render(); await io.sleep(4000);
+    W.side = winnerOf(W.roles, W.alive);
+    if (W.side || W.day >= 20) break;
+  }
+  W.over = true; W.phase = 'result'; W.turn = -1;
+  const wolves = W.side === 'wolves';
+  W.news = wolves ? 'The werewolves win!' : W.side ? 'The village wins!' : 'Nobody wins this time.';
+  winRound(G, W.side ? W.roles.map((r, i) => ((r === 'wolf') === wolves ? i : -1)).filter(i => i >= 0) : []);
+  G.summary = [{ p: -1, s: W.news }]; G.log.push({ p: -1, s: W.news, st: true });
+  io.render();
+}
+function view(G) {
+  const W = G.ww;
+  if (!W || W.roles.length !== G.players.length) return { alive: G.players.map(() => true), phase: 'start', day: 0, turn: -1, news: '', votes: {}, over: false, roles: null, shown: {}, victim: -1 };
+  const shown = {}; W.roles.forEach((r, i) => { if (!W.alive[i] || W.over) shown[i] = r; });
+  return { alive: W.alive, phase: W.phase, day: W.day, turn: W.over ? -1 : W.turn, news: W.news, votes: W.phase === 'result' ? W.votes : {}, over: W.over, shown, victim: W.victim === undefined ? -1 : W.victim };
+}
+function priv(G, i) {
+  const W = G.ww;
+  if (!W || !W.roles[i]) return { role: '' };
+  const role = W.roles[i];
+  return { role, pack: role === 'wolf' ? W.roles.map((r, j) => (r === 'wolf' && j !== i ? j : -1)).filter(j => j >= 0) : [], seen: W.seen[i] };
+}
+let S0 = null, hide = false;
+const ui = {
+  mount(stage, ctl) {
+    hide = false;
+    stage.innerHTML = `<section class="table wf-wrap"><div class="wf-sky" id="wfSky"></div><button type="button" class="wf-role" id="wfRole"></button><div class="wf-seats" id="wfSeats"></div></section>`;
+    ctl.innerHTML = '<div class="act"><p class="hint bt-hint" id="wfHint"></p></div>';
+    $('wfRole').onclick = () => { hide = !hide; ui.update(S0); };
+    $('wfSeats').onclick = e => { const b = e.target.closest('[data-to]'); if (b && S0.turn && !b.disabled) S0.send({ t: 'pick', to: +b.dataset.to }); };
+  },
+  update(S) {
+    S0 = S;
+    const V = S.V, g = V.g, my = S.my || {}, role = my.role || '', pick = S.turn ? (S.turn.data.targets || []) : [];
+    const night = g.phase === 'night';
+    $('wfSky').className = 'wf-sky' + (night ? ' night' : '');
+    $('wfSky').innerHTML = `<span aria-hidden="true">${night ? '🌙' : g.over ? '🏆' : '☀️'}</span><b>${esc(g.news)}</b>`;
+    $('wfRole').hidden = !role;
+    $('wfRole').innerHTML = hide ? 'Role hidden. Tap to show.' : `${ICON[role] || ''} You are a <b>${TITLE[role] || ''}</b>${role === 'wolf' && my.pack && my.pack.length ? ' with ' + my.pack.map(j => esc(S.nameOf(j))).join(', ') : ''} <small>tap to hide</small>`;
+    $('wfSeats').innerHTML = V.seats.map((s, i) => {
+      const dead = !g.alive[i], r = g.shown[i], votes = Object.values(g.votes).filter(t => t === i).length;
+      const note = r ? `${ICON[r]} ${TITLE[r]}` : !hide && my.seen && i in my.seen ? (my.seen[i] ? '🐺 Wolf!' : 'Not a wolf') : !hide && my.pack && my.pack.includes(i) ? '🐺 Pack' : g.turn === i ? (night ? 'Taking a turn' : 'Voting') : 'In the village';
+      return `<button type="button" class="wf-p${dead ? ' dead' : ''}${pick.includes(i) ? ' can' : ''}${g.victim === i ? ' hit' : ''}" data-to="${i}"${pick.includes(i) ? '' : ' disabled'}><b>${esc(S.nameOf(i))}</b><span>${note}${votes ? ` · ${votes} vote${votes > 1 ? 's' : ''}` : ''}</span></button>`;
+    }).join('');
+    const doing = role === 'wolf' ? 'Choose who the pack takes.' : role === 'seer' ? 'Choose someone to check.' : role === 'doctor' ? 'Choose someone to protect.' : 'Tap the person you trust least.';
+    $('wfHint').textContent = S.turn ? (night ? doing : 'Talk it over, then tap who to vote out.') : S.me >= 0 && !g.alive[S.me] && !g.over ? 'You are out. Watch quietly and do not give hints.' : night ? 'Night time. Wait for your secret turn.' : 'Discuss out loud, then vote.';
+    return '';
+  },
+};
+Club.register({
+  id: 'werewolf', cat: 'group', cats: ['mind'], name: 'Werewolf', tag: 'Find the wolves hiding in your village before it is too late.', min: 5, max: 12, soloBots: 5, roundWord: 'Game', noChips: true,
+  art: () => ['🐺', '🌙', '🔮'].map(c => `<div class="ltile">${c}</div>`).join(''),
+  rules: `<p><b>Goal:</b> the village must vote out every werewolf. The wolves win when they equal the others.</p>
+    <ol><li>Everyone gets a secret role: Werewolf, Seer, Doctor (6 or more players) or Villager. Keep your screen to yourself.</li>
+    <li>At <b>night</b> everyone takes a turn. Wolves choose a victim, the seer checks one person, the doctor protects one. Villagers just pick who they suspect.</li>
+    <li>By <b>day</b> talk it over out loud, then vote. The most votes leaves the game; a tie keeps everyone.</li>
+    <li>Players who are out stay quiet.</li></ol>`,
+  round, view, ui, priv,
+  _test: { rolesFor, winnerOf, tally },
+});
+})();
+
 /* ===================== which games are 3D =====================
    Only the games you play inside a scene keep 3D: chess, mini golf, archery and darts.
    Every other game, including all card and casino games, is plain 2D. */
@@ -10989,7 +11639,7 @@ function buildView(G) {
     game: G.game, id: G.id, name: G.name, hostId: G.hostId, status: G.status, round: G.round, max: G.max, min: G.minP, nc: !!gameOf(G).noChips, inv: G.inv || [], lv: G.level,
     seats: G.players.map(p => ({ u: p.human ? p.uid : null, nm: p.human ? (G.nicks[p.uid] || '') : '', w: p.wins || 0, n: p.human ? '' : p.name, st: p.human ? '' : p.style, stack: p.stack })),
     g: G.players.length ? gameOf(G).view(G) : {},
-    prompt: G.prompt, dl: G.dl, wait: G.waitHuman, done: G.done, summary: G.summary,
+    prompt: G.prompt, dl: G.dl, dlMs: G.dlMs || 0, wait: G.waitHuman, done: G.done, summary: G.summary,
     log: G.log.slice(-40), updated: Date.now(), nextAt: G.nextAt,
     start: G.players.map(p => (hold ? p.stack : p.startStack)),
   };
@@ -11059,7 +11709,7 @@ function mkIO(G) {
         G.pendingHuman = pend; G.waitHuman = true; G.prompt = { seat, seq: G.seq, data: data || {} };
         if (p.left || G.closed) { pend.finish(auto); return; }
         if (p.uid !== G.hostId) {
-          G.dl = Date.now() + ms;
+          G.dl = Date.now() + ms; G.dlMs = ms;
           pend.t = setTimeout(() => { p.misses = (p.misses || 0) + 1; pend.finish(auto); }, ms);
         }
         io.render();
@@ -11213,7 +11863,7 @@ function openTable(id, gid, join) {
     const V = snap.data();
     if (!c.V || V.updated !== c.V.updated) c.lastSeen = Date.now();
     const sq = V.prompt ? V.prompt.seq : 0;
-    if (sq !== c.seqSeen) { c.seqSeen = sq; c.dlAt = V.dl ? Date.now() + 39000 : 0; }
+    if (sq !== c.seqSeen) { c.seqSeen = sq; c.dlAt = V.dl ? Date.now() + (V.dlMs || 40000) - 1000 : 0; }
     c.V = V;
     ensureNames(V.seats.map(s => s.u).concat(V.hostId));
     renderRoom();
@@ -11288,8 +11938,8 @@ function chipsHTML(vals, sel, label) { return vals.map(v => `<button type="butto
 /* ----- landscape lobby (iPad / laptop): sidebar, category pills and a picture grid ----- */
 const LAND = window.matchMedia('(orientation: landscape) and (min-width: 700px)');
 let landCat = 'all';
-const FEATURED = ['match3', 'bubbles', 'crazy8', 'poker', 'pool', 'bowling', 'chess', 'ladders', 'minigolf', 'carrom', 'penalty', 'airhockey', 'dice', 'fourinrow', 'dominoes', 'backgammon', 'darts', 'archery', 'gofish', 'monopoly', 'crossword', 'checkers', 'solitaire', 'sudoku', 'bigtwo', 'blackjack'];
-const NEWEST = ['backgammon', 'morris', 'pegs', 'sokoban', 'solitaire', 'dominoes', 'taptiles', 'goldminer', 'airhockey', 'cannon', 'crossword', 'anagram', 'yacht', 'farkle', 'bubbles'];
+const FEATURED = ['match3', 'ludo', 'bingo', 'drawguess', 'werewolf', 'rummy', 'bubbles', 'crazy8', 'poker', 'pool', 'bowling', 'chess', 'ladders', 'minigolf', 'carrom', 'penalty', 'airhockey', 'dice', 'fourinrow', 'dominoes', 'backgammon', 'darts', 'archery', 'gofish', 'monopoly', 'crossword', 'checkers', 'solitaire', 'sudoku', 'bigtwo', 'blackjack'];
+const NEWEST = ['ludo', 'bingo', 'drawguess', 'werewolf', 'rummy', 'backgammon', 'morris', 'pegs', 'sokoban', 'solitaire', 'dominoes', 'taptiles', 'goldminer', 'airhockey', 'cannon', 'crossword', 'anagram', 'yacht', 'farkle', 'bubbles'];
 const PILLS = [['all', '🎮', 'All'], ['new', '✨', 'New'], ['card', '♣', 'Card'], ['board', '♜', 'Board'], ['sports', '⚽', 'Sports'], ['arcade', '👾', 'Arcade'], ['word', '📖', 'Word'], ['group', '🎉', 'Social'], ['puzzle', '🧩', 'Puzzle'], ['mind', '🧠', 'Mind'], ['math', '➗', 'Math'], ['dice', '🎲', 'Dice'], ['aim', '🎯', 'Aim'], ['casino', '🎰', 'Casino'], ['trivia', '❓', 'Trivia']];
 function landGames() {
   const all = Club.order.filter(id => Club.games[id]);

@@ -7,7 +7,8 @@ const rnd = n => Math.floor(Math.random() * n);
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 const BOTS = [['Mira', 'Careful', 0.35, 0.05], ['Dax', 'Wild', 0.85, -0.05], ['Juno', 'Steady', 0.55, 0.01],
-              ['Otis', 'Tricky', 0.7, 0.03], ['Rue', 'Patient', 0.4, 0.04]];
+              ['Otis', 'Tricky', 0.7, 0.03], ['Rue', 'Patient', 0.4, 0.04], ['Nia', 'Sharp', 0.6, 0.02], ['Kai', 'Bold', 0.75, 0], ['Pip', 'Cheery', 0.5, 0.01],
+              ['Remy', 'Quiet', 0.4, 0.03], ['Sol', 'Lively', 0.65, 0], ['Zed', 'Daring', 0.8, -0.03]];
 
 const Club = {
   games: {}, order: [],
