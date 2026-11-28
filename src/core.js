@@ -351,6 +351,7 @@ let landCat = 'all';
 const FEATURED = ['match3', 'ludo', 'bingo', 'drawguess', 'werewolf', 'rummy', 'bubbles', 'crazy8', 'poker', 'pool', 'bowling', 'chess', 'ladders', 'minigolf', 'carrom', 'penalty', 'airhockey', 'dice', 'fourinrow', 'dominoes', 'backgammon', 'darts', 'archery', 'gofish', 'monopoly', 'crossword', 'checkers', 'solitaire', 'sudoku', 'bigtwo', 'blackjack'];
 const NEWEST = ['ludo', 'bingo', 'drawguess', 'werewolf', 'rummy', 'backgammon', 'morris', 'pegs', 'sokoban', 'solitaire', 'dominoes', 'taptiles', 'goldminer', 'airhockey', 'cannon', 'crossword', 'anagram', 'yacht', 'farkle', 'bubbles'];
 const PILLS = [['all', '🎮', 'All'], ['new', '✨', 'New'], ['card', '♣', 'Card'], ['board', '♜', 'Board'], ['sports', '⚽', 'Sports'], ['arcade', '👾', 'Arcade'], ['word', '📖', 'Word'], ['group', '🎉', 'Social'], ['puzzle', '🧩', 'Puzzle'], ['mind', '🧠', 'Mind'], ['math', '➗', 'Math'], ['dice', '🎲', 'Dice'], ['aim', '🎯', 'Aim'], ['casino', '🎰', 'Casino'], ['trivia', '❓', 'Trivia']];
+const isNew = id => NEWEST.slice(0, 5).includes(id);
 function landGames() {
   const all = Club.order.filter(id => Club.games[id]);
   if (landCat === 'new') return NEWEST.filter(id => Club.games[id]);
@@ -362,7 +363,7 @@ function landHTML() {
   const join = landCat === 'join';
   const pills = PILLS.filter(([c]) => c === 'all' || c === 'new' || Club.order.some(id => inCat(id, c)))
     .map(([c, i, l]) => `<button type="button" class="lpill${landCat === c ? ' on' : ''}" data-lc="${c}" aria-pressed="${landCat === c}"><i aria-hidden="true">${i}</i>${l}</button>`).join('');
-  const tiles = join ? '' : landGames().map((id, k) => `<button type="button" class="gtile lt${k === 0 && landCat === 'all' ? ' feat' : ''}" data-g="${id}">${k === 0 && landCat === 'all' ? coverHTML(id).replace('xMidYMid slice', 'xMidYMid meet') : coverHTML(id)}<b>${esc(Club.games[id].name)}</b></button>`).join('');
+  const tiles = join ? '' : (landCat === 'all' ? spotHTML('gtile lt feat') : '') + landGames().map(id => `<button type="button" class="gtile lt" data-g="${id}">${coverHTML(id)}${isNew(id) ? '<mark>NEW</mark>' : ''}<b>${esc(Club.games[id].name)}</b></button>`).join('');
   return `<div class="lhead">${join ? 'Join a room' : 'Games'}</div><div class="lpills" role="group" aria-label="Game categories">${pills}</div>${join ? '' : `<div class="ltiles">${tiles}</div>`}`;
 }
 function landNav() {
@@ -373,7 +374,7 @@ function landNav() {
 function renderHome() {
   const tile = id => {
     const D = Club.games[id];
-    return `<button type="button" class="gtile" data-g="${id}">${coverHTML(id)}<div class="gt-body"><b>${esc(D.name)}</b><span class="pl">${playersTxt(D)}</span></div></button>`;
+    return `<button type="button" class="gtile" data-g="${id}">${coverHTML(id)}${isNew(id) ? '<mark>NEW</mark>' : ''}<div class="gt-body"><b>${esc(D.name)}</b><span class="pl">${playersTxt(D)}</span></div></button>`;
   };
   const cats = CATS.filter(([c]) => Club.order.some(id => inCat(id, c)));
   const land = LAND.matches;
@@ -381,10 +382,14 @@ function renderHome() {
   document.body.classList.toggle('landjoin', land && landCat === 'join');
   const keep = land && $('gameGrid').querySelector('.ltiles'), keepTop = keep ? keep.scrollTop : 0, keepCat = keep ? keep.dataset.c : '';
   if (land) landNav();
-  $('gameGrid').innerHTML = land ? landHTML() : `<div class="catbar" role="group" aria-label="Game categories">${cats.map(([c, label]) => {
+  const icons = Object.fromEntries(PILLS.map(([c, i]) => [c, i]));
+  const strip = `<h2 class="strip-h">🔥 New and popular</h2><div class="strip">${NEWEST.slice(0, 5).concat('match3', 'pool', 'chess', 'bubbles', 'poker', 'carrom').filter(id => Club.games[id]).map(id => `<button type="button" class="gtile mini" data-g="${id}">${coverHTML(id)}<b>${esc(Club.games[id].name)}</b></button>`).join('')}</div><h2 class="strip-h">🎮 All games by category</h2>`;
+  const oldStrip = !land && $('gameGrid').querySelector('.strip'), stripLeft = oldStrip ? oldStrip.scrollLeft : 0;
+  $('gameGrid').innerHTML = land ? landHTML() : spotHTML() + strip + `<div class="catbar" role="group" aria-label="Game categories">${cats.map(([c, label]) => {
     const n = Club.order.filter(id => inCat(id, c)).length;
-    return `<button type="button" class="catbtn${openCat === c ? ' open' : ''}" data-cat="${c}" aria-expanded="${openCat === c}" aria-controls="catMenu">${label}<small>${n}</small><i aria-hidden="true">${openCat === c ? '&#9652;' : '&#9662;'}</i></button>`;
+    return `<button type="button" class="catbtn${openCat === c ? ' open' : ''}" data-cat="${c}" aria-expanded="${openCat === c}" aria-controls="catMenu"><b aria-hidden="true">${icons[c] || '🎲'}</b>${label}<small>${n}</small><i aria-hidden="true">${openCat === c ? '&#9652;' : '&#9662;'}</i></button>`;
   }).join('')}</div>` + (openCat ? `<div class="catmenu" id="catMenu"><div class="tiles">${Club.order.filter(id => inCat(id, openCat)).map(tile).join('')}</div></div>` : '');
+  const newStrip = !land && $('gameGrid').querySelector('.strip'); if (newStrip) newStrip.scrollLeft = stripLeft;
   const lt = land && $('gameGrid').querySelector('.ltiles'); if (lt) { lt.dataset.c = landCat; if (keepCat === landCat) lt.scrollTop = keepTop; }
   const D = selGame && Club.games[selGame];
   $('browse').hidden = !!D; $('gamePanel').hidden = !D;
