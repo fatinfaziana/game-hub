@@ -19,4 +19,8 @@ const COVERS = {
   roulette: ['🎡', '#1a6b3a', '#0a2c18'], sicbo: ['🎲', '#8a1f2a', '#380a10'], craps: ['🎲', '#1f6a52', '#0b3326'], slots: ['🎰', '#7a2fd8', '#2a1060'], keno: ['🎱', '#2b3a6a', '#0f1630'],
   crazy8: ['8♠', '#2a6fb8', '#102a50'], gofish: ['🐟', '#2aa5c8', '#0d3f4f'], oldmaid: ['👵', '#a8508a', '#3f1634'], cheat: ['🤥', '#b8452a', '#4a1a10'], scrabble: ['Aa', '#2a7a4a', '#0e3a22'], g2048: ['2048', '#edc22e', '#6b4a10'], darts: ['🎯', '#c4372e', '#3a1210'], archery: ['🏹', '#3a8a3a', '#10381a'], minigolf: ['⛳', '#3aa04a', '#10401a'], pool: ['🎱', '#1f7a4a', '#0a3220'], carrom: ['🟤', '#d6b05a', '#5a3f10'],
 };
-const coverHTML = id => { const c = COVERS[id] || ['🎮', '#4a3a6a', '#1a1230']; return `<div class="cover" style="--c1:${c[1]};--c2:${c[2]}"><span>${c[0]}</span></div>`; };
+const coverHTML = id => {
+  const c = COVERS[id] || ['🎮', '#4a3a6a', '#1a1230'];
+  const draw = typeof ART !== 'undefined' && ART[id];
+  return `<div class="cover" style="--c1:${c[1]};--c2:${c[2]}">${draw ? `<svg class="cov" viewBox="0 0 220 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${draw()}</svg>` : `<span>${c[0]}</span>`}</div>`;
+};

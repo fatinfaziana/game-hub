@@ -362,7 +362,7 @@ function landHTML() {
   const join = landCat === 'join';
   const pills = PILLS.filter(([c]) => c === 'all' || c === 'new' || Club.order.some(id => inCat(id, c)))
     .map(([c, i, l]) => `<button type="button" class="lpill${landCat === c ? ' on' : ''}" data-lc="${c}" aria-pressed="${landCat === c}"><i aria-hidden="true">${i}</i>${l}</button>`).join('');
-  const tiles = join ? '' : landGames().map((id, k) => `<button type="button" class="gtile lt${k === 0 && landCat === 'all' ? ' feat' : ''}" data-g="${id}">${coverHTML(id)}<b>${esc(Club.games[id].name)}</b></button>`).join('');
+  const tiles = join ? '' : landGames().map((id, k) => `<button type="button" class="gtile lt${k === 0 && landCat === 'all' ? ' feat' : ''}" data-g="${id}">${k === 0 && landCat === 'all' ? coverHTML(id).replace('xMidYMid slice', 'xMidYMid meet') : coverHTML(id)}<b>${esc(Club.games[id].name)}</b></button>`).join('');
   return `<div class="lhead">${join ? 'Join a room' : 'Games'}</div><div class="lpills" role="group" aria-label="Game categories">${pills}</div>${join ? '' : `<div class="ltiles">${tiles}</div>`}`;
 }
 function landNav() {

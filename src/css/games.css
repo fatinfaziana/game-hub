@@ -510,3 +510,5 @@ body.land.landjoin #browse > #joinWrap .panel { background: #fff; }
 .gtile.lt.feat { grid-column: span 3; grid-row: span 2; aspect-ratio: auto; height: 100%; }
 .gtile.lt.feat .cover span { font-size: 22cqw; } .gtile.lt.feat b { font-size: clamp(18px, 2.4vw, 28px); padding: 30px 14px 12px; }
 body.land .gpage:not([hidden]) { flex: none; }
+.cover svg.cov { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; display: block; }
+.gtile.lt.feat .cover svg.cov { overflow: visible; }
