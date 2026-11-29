@@ -1177,6 +1177,33 @@ body.land.landjoin #browse .gamegrid { display: none; }
 }
 @media (max-height: 500px) and (min-width: 600px) { .gpage .gp-hero { flex-direction: row; align-items: center; } .gpage .cover.big { width: 200px; height: 120px; } .gpage .gp-info { flex: 1; min-width: 0; } }
 
+/* ---------- chess: big, clear captured pieces ---------- */
+.chbox .ch-bar { flex-wrap: wrap; justify-content: space-between; row-gap: 4px; }
+.chbox .ch-taken { order: 3; flex: 1 0 100%; gap: 1px; min-height: 40px; padding: 3px 8px; border-radius: 9px; background: #cfae82; box-shadow: inset 0 2px 4px rgba(0,0,0,.28); }
+.chbox .ch-cp { font-size: clamp(27px, 7vw, 34px); margin-right: -3px; line-height: 1.1; }
+.chbox .ch-cp.wh { color: #fffaf0; text-shadow: 1px 0 #2a1a0e, -1px 0 #2a1a0e, 0 1px #2a1a0e, 0 -1px #2a1a0e, 0 2px 3px rgba(0,0,0,.4); }
+.chbox .ch-cp.bk { color: #1c120a; text-shadow: 0 1px 0 rgba(255,255,255,.45); }
+.chbox .ch-taken em { margin-left: auto; padding: 2px 9px; border-radius: 99px; background: #2a1a0e; color: #ffd54a; font: 800 15px var(--body); }
+.chbox .ch-none { color: #4a3318; font-weight: 700; font-size: 13px; }
+.ch-sq.cap::after { border-width: max(4px, 1.4cqw); border-color: #e02a1c; }
+@media (orientation: portrait) { .chbox { --bs: min(100cqw, 640px, calc(100dvh - 360px)); } }
+@media (orientation: landscape) and (min-width: 700px) {
+  .chbox .ch-bar { flex-wrap: nowrap; }
+  .chbox .ch-taken { flex: 0 0 auto; align-content: flex-start; min-height: 84px; }
+  .chbox .ch-cp { font-size: clamp(28px, 6vh, 40px); }
+}
+/* ---------- review moves ---------- */
+.rvw { display: flex; justify-content: center; margin: 4px 0; }
+.rvw[hidden], .rvw-bar[hidden], #rvwOpen[hidden] { display: none; }
+.rvw-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; width: min(100%, 560px); padding: 6px; border-radius: 12px; border: 2px solid var(--gold); background: rgba(0,0,0,.28); }
+.rvw-bar p { flex: 1 0 100%; margin: 0; text-align: center; font-size: 14px; }
+.rvw-bar .ghost, .rvw-bar .b { padding: 8px 12px; }
+@media (max-height: 500px) {
+  .rvw { margin: 0; } .rvw-bar { flex-wrap: nowrap; padding: 3px 6px; width: auto; max-width: 100%; }
+  .rvw-bar p { flex: 0 1 auto; min-width: 0; font-size: 12px; text-align: left; } .rvw-bar .ghost, .rvw-bar .b { padding: 4px 9px; flex: none; }
+  .chbox .ch-taken { min-height: 40px; } .chbox .ch-cp { font-size: 26px; }
+}
+
 </style>
 <div class="wrap">
   <nav class="side" aria-label="Main menu">
@@ -1299,6 +1326,14 @@ body.land.landjoin #browse .gamegrid { display: none; }
     </div>
 
     <div id="stage"></div>
+
+    <div class="rvw" id="rvwRow" hidden>
+      <button type="button" class="ghost" id="rvwOpen">↺ Review moves</button>
+      <div class="rvw-bar" id="rvwBar" hidden>
+        <p id="rvwText" aria-live="polite"></p>
+        <button type="button" class="ghost" id="rvwFirst" aria-label="Opening position">⏮</button><button type="button" class="ghost" id="rvwPrev">◀ Back</button><button type="button" class="ghost" id="rvwNext">Next ▶</button><button type="button" class="ghost" id="rvwLast" aria-label="Latest position">⏭</button><button type="button" class="b gold small" id="rvwDone">Done</button>
+      </div>
+    </div>
 
     <section class="controls" aria-label="Your actions">
       <p class="status" id="status" aria-live="polite"></p>
@@ -12009,8 +12044,9 @@ async function hostLoop(G) {
       await D.round(G, io);
       G.done = true; G.fast = false;
       if (G.mode === 'solo' && !G.demo) saveSolo(G);
-      G.nextAt = Date.now() + 8000; renderG(G);
-      await new Promise(r => { const t = setTimeout(r, 8000); G.nextResolve = () => { clearTimeout(t); r(); }; });
+      const stay = G.mode === 'solo' && !G.demo && REVIEW.includes(G.game);
+      G.nextAt = stay ? 0 : Date.now() + 8000; renderG(G);
+      await new Promise(r => { const t = setTimeout(() => { if (!stay && !G.hold) r(); }, 8000); G.nextResolve = () => { clearTimeout(t); r(); }; });
       G.nextAt = 0;
     }
   } catch (e) { if (!G.closed) console.error(e); }
@@ -12271,6 +12307,46 @@ function entryText(e, V, me) {
   const you = e.p === me;
   return esc(`${you ? 'You' : s.u ? seatName(s) : s.n} ${you ? e.y : e.t}`);
 }
+/* ----- review: every board position is remembered so players can step back through a game ----- */
+const REVIEW = ['chess', 'checkers', 'reversi', 'fourinrow', 'gomoku', 'tictactoe', 'dotsboxes', 'mancala', 'nim', 'ludo', 'ladders'];
+const boardKey = g => JSON.stringify(g.b || g.E || g.piles || g.tok || g.pos || null);
+function recordStep(c, V) {
+  if (!REVIEW.includes(c.game) || c.demo || V.status !== 'playing' && !V.done || !V.round) return;
+  const h = c.hist || (c.hist = { round: 0, list: [], prev: null, at: -1, view: null });
+  if (h.round !== V.round) { if (h.list.length > 1) h.prev = h.list; h.list = []; h.round = V.round; }
+  const key = boardKey(V.g), top = h.list[h.list.length - 1];
+  if (top && top.key === key) { top.g.over = V.g.over; return; }
+  const last = V.log.length ? V.log[V.log.length - 1] : null, mark = V.log.length + JSON.stringify(last);
+  h.list.push({ key, g: JSON.parse(JSON.stringify(V.g)), line: top && mark !== h.mark ? last : null, who: top ? top.g.turn : -1 });
+  h.mark = mark;
+}
+function reviewList(h) { return h.list.length > 1 ? h.list : h.prev; }
+function reviewTo(at) {
+  const c = cur, h = c && c.hist; if (!h) return;
+  if (!h.view) h.view = reviewList(h);
+  if (!h.view) return;
+  h.at = Math.max(0, Math.min(h.view.length - 1, at));
+  if (c.G) c.G.hold = true;
+  renderRoom();
+}
+function reviewEnd() {
+  const c = cur, h = c && c.hist; if (!h) return;
+  h.at = -1; h.view = null; c.mounted = false;
+  if (c.G) c.G.hold = false;
+  renderRoom();
+}
+function drawReview(c, V, me) {
+  const h = c.hist, on = !!(h && h.view), list = h && reviewList(h);
+  $('rvwOpen').hidden = on || !list;
+  $('rvwOpen').textContent = h && h.list.length < 2 ? '↺ Review last game' : '↺ Review moves';
+  $('rvwBar').hidden = !on;
+  $('rvwRow').hidden = !on && !list;
+  if (!on) return;
+  const e = h.view[h.at];
+  $('rvwText').innerHTML = `<b>Step ${h.at} of ${h.view.length - 1}</b> ${h.at === 0 ? 'Opening position' : e.line ? entryText(e.line, V, me) : V.seats[e.who] ? (e.who === me ? 'You moved' : esc(V.seats[e.who].u ? seatName(V.seats[e.who]) : V.seats[e.who].n) + ' moved') : ''}`;
+  $('rvwFirst').disabled = $('rvwPrev').disabled = h.at === 0;
+  $('rvwNext').disabled = $('rvwLast').disabled = h.at === h.view.length - 1;
+}
 function renderRoom() {
   const c = cur;
   if (!c || $('room').hidden) return;
@@ -12307,7 +12383,11 @@ function renderRoom() {
   if (!waiting && !c.gone) {
     const U = T3.on() && D.ui3d ? D.ui3d : D.ui;
     if (!c.mounted || c.mountedUi !== U) { U.mount($('stage'), $('gameCtl'), S); c.mounted = true; c.mountedUi = U; }
-    c.extra = U.update(S) || '';
+    recordStep(c, V);
+    const h = c.hist, past = h && h.view ? h.view[h.at] : null;
+    // while reviewing, the game's own screen is given the old position and no turn
+    c.extra = U.update(past ? Object.assign({}, S, { turn: null, my: null, V: Object.assign({}, V, { g: Object.assign({}, past.g, { turn: -1, over: false, steps: [], can: [] }), prompt: null, summary: [] }) }) : S) || '';
+    $('gameCtl').hidden = !!past;
     $('viewBtn').hidden = true;
     $('viewBtn').textContent = T3.on() ? 'Switch to 2D' : 'Switch to 3D';
   }
@@ -12333,6 +12413,7 @@ function renderRoom() {
   }
   $('next').hidden = !(c.mode !== 'guest' && V.done && !waiting);
   if (!waiting && !c.gone) Snd.observe(c, V, me, turn, D);
+  drawReview(c, V, me);
   renderStatus();
 }
 function renderStatus() {
@@ -12346,11 +12427,13 @@ function renderStatus() {
   else if (S && S.turn) {
     const left = S.dlLeft();
     t = 'Your move. ' + (c.extra && typeof c.extra === 'string' ? c.extra + ' ' : '') + (left ? `${left}s left.` : '');
-  } else if (V.done) t = myS && myS.stack <= 0 ? 'You are out of chips. They are free, so you get a fresh stack next round.' : 'Round over. The next one starts in a moment.';
+  } else if (V.done && c.mode === 'solo' && REVIEW.includes(c.game)) t = 'Game over. Review your moves, or start the next game when you are ready.';
+  else if (V.done) t = myS && myS.stack <= 0 ? 'You are out of chips. They are free, so you get a fresh stack next round.' : 'Round over. The next one starts in a moment.';
   else if (V.prompt && V.seats[V.prompt.seat]) {
     const a = V.seats[V.prompt.seat];
     t = a.u ? (a.u === c.uid ? 'Sending your move…' : `Waiting for <b>${esc(seatName(a))}</b>`) : `<b>${esc(a.n)}</b> is thinking…`;
   }
+  if (c.hist && c.hist.view) t = 'Reviewing. Press Done to go back to the game.';
   $('status').innerHTML = t;
 }
 setInterval(() => { if (cur && cur.V && cur.dlAt > Date.now()) renderStatus(); }, 1000);
@@ -12369,7 +12452,14 @@ async function answer(a) {
 }
 
 /* ----- wiring ----- */
-$('nextBtn').onclick = () => { if (cur && cur.G && cur.G.nextResolve) cur.G.nextResolve(); };
+$('nextBtn').onclick = () => { if (!cur || !cur.G || !cur.G.nextResolve) return; if (cur.hist && cur.hist.view) reviewEnd(); cur.G.hold = false; cur.G.nextResolve(); };
+$('rvwOpen').onclick = () => { const h = cur && cur.hist; if (h && reviewList(h)) reviewTo(reviewList(h).length - 1); };
+$('rvwFirst').onclick = () => reviewTo(0);
+$('rvwPrev').onclick = () => reviewTo(cur.hist.at - 1);
+$('rvwNext').onclick = () => reviewTo(cur.hist.at + 1);
+$('rvwLast').onclick = () => reviewTo(1e9);
+$('rvwDone').onclick = reviewEnd;
+document.addEventListener('keydown', e => { if (cur && cur.hist && cur.hist.view && !$('room').hidden && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); reviewTo(cur.hist.at + (e.key === 'ArrowLeft' ? -1 : 1)); } });
 $('leaveBtn').onclick = leaveRoom;
 $('roomBackBtn').onclick = () => { if (!cur) return; selGame = cur.game; show('home'); renderHome(); try { location.hash = selGame; } catch {} window.scrollTo(0, 0); };
 $('resumeBtn').onclick = () => { if (!cur) return; show('room'); renderRoom(); setTimeout(() => window.dispatchEvent(new Event('resize')), 50); };

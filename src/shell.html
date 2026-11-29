@@ -120,6 +120,14 @@
 
     <div id="stage"></div>
 
+    <div class="rvw" id="rvwRow" hidden>
+      <button type="button" class="ghost" id="rvwOpen">↺ Review moves</button>
+      <div class="rvw-bar" id="rvwBar" hidden>
+        <p id="rvwText" aria-live="polite"></p>
+        <button type="button" class="ghost" id="rvwFirst" aria-label="Opening position">⏮</button><button type="button" class="ghost" id="rvwPrev">◀ Back</button><button type="button" class="ghost" id="rvwNext">Next ▶</button><button type="button" class="ghost" id="rvwLast" aria-label="Latest position">⏭</button><button type="button" class="b gold small" id="rvwDone">Done</button>
+      </div>
+    </div>
+
     <section class="controls" aria-label="Your actions">
       <p class="status" id="status" aria-live="polite"></p>
       <div id="gameCtl"></div>

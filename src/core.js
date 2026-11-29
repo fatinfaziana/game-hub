@@ -180,8 +180,9 @@ async function hostLoop(G) {
       await D.round(G, io);
       G.done = true; G.fast = false;
       if (G.mode === 'solo' && !G.demo) saveSolo(G);
-      G.nextAt = Date.now() + 8000; renderG(G);
-      await new Promise(r => { const t = setTimeout(r, 8000); G.nextResolve = () => { clearTimeout(t); r(); }; });
+      const stay = G.mode === 'solo' && !G.demo && REVIEW.includes(G.game);
+      G.nextAt = stay ? 0 : Date.now() + 8000; renderG(G);
+      await new Promise(r => { const t = setTimeout(() => { if (!stay && !G.hold) r(); }, 8000); G.nextResolve = () => { clearTimeout(t); r(); }; });
       G.nextAt = 0;
     }
   } catch (e) { if (!G.closed) console.error(e); }
@@ -442,6 +443,46 @@ function entryText(e, V, me) {
   const you = e.p === me;
   return esc(`${you ? 'You' : s.u ? seatName(s) : s.n} ${you ? e.y : e.t}`);
 }
+/* ----- review: every board position is remembered so players can step back through a game ----- */
+const REVIEW = ['chess', 'checkers', 'reversi', 'fourinrow', 'gomoku', 'tictactoe', 'dotsboxes', 'mancala', 'nim', 'ludo', 'ladders'];
+const boardKey = g => JSON.stringify(g.b || g.E || g.piles || g.tok || g.pos || null);
+function recordStep(c, V) {
+  if (!REVIEW.includes(c.game) || c.demo || V.status !== 'playing' && !V.done || !V.round) return;
+  const h = c.hist || (c.hist = { round: 0, list: [], prev: null, at: -1, view: null });
+  if (h.round !== V.round) { if (h.list.length > 1) h.prev = h.list; h.list = []; h.round = V.round; }
+  const key = boardKey(V.g), top = h.list[h.list.length - 1];
+  if (top && top.key === key) { top.g.over = V.g.over; return; }
+  const last = V.log.length ? V.log[V.log.length - 1] : null, mark = V.log.length + JSON.stringify(last);
+  h.list.push({ key, g: JSON.parse(JSON.stringify(V.g)), line: top && mark !== h.mark ? last : null, who: top ? top.g.turn : -1 });
+  h.mark = mark;
+}
+function reviewList(h) { return h.list.length > 1 ? h.list : h.prev; }
+function reviewTo(at) {
+  const c = cur, h = c && c.hist; if (!h) return;
+  if (!h.view) h.view = reviewList(h);
+  if (!h.view) return;
+  h.at = Math.max(0, Math.min(h.view.length - 1, at));
+  if (c.G) c.G.hold = true;
+  renderRoom();
+}
+function reviewEnd() {
+  const c = cur, h = c && c.hist; if (!h) return;
+  h.at = -1; h.view = null; c.mounted = false;
+  if (c.G) c.G.hold = false;
+  renderRoom();
+}
+function drawReview(c, V, me) {
+  const h = c.hist, on = !!(h && h.view), list = h && reviewList(h);
+  $('rvwOpen').hidden = on || !list;
+  $('rvwOpen').textContent = h && h.list.length < 2 ? '↺ Review last game' : '↺ Review moves';
+  $('rvwBar').hidden = !on;
+  $('rvwRow').hidden = !on && !list;
+  if (!on) return;
+  const e = h.view[h.at];
+  $('rvwText').innerHTML = `<b>Step ${h.at} of ${h.view.length - 1}</b> ${h.at === 0 ? 'Opening position' : e.line ? entryText(e.line, V, me) : V.seats[e.who] ? (e.who === me ? 'You moved' : esc(V.seats[e.who].u ? seatName(V.seats[e.who]) : V.seats[e.who].n) + ' moved') : ''}`;
+  $('rvwFirst').disabled = $('rvwPrev').disabled = h.at === 0;
+  $('rvwNext').disabled = $('rvwLast').disabled = h.at === h.view.length - 1;
+}
 function renderRoom() {
   const c = cur;
   if (!c || $('room').hidden) return;
@@ -478,7 +519,11 @@ function renderRoom() {
   if (!waiting && !c.gone) {
     const U = T3.on() && D.ui3d ? D.ui3d : D.ui;
     if (!c.mounted || c.mountedUi !== U) { U.mount($('stage'), $('gameCtl'), S); c.mounted = true; c.mountedUi = U; }
-    c.extra = U.update(S) || '';
+    recordStep(c, V);
+    const h = c.hist, past = h && h.view ? h.view[h.at] : null;
+    // while reviewing, the game's own screen is given the old position and no turn
+    c.extra = U.update(past ? Object.assign({}, S, { turn: null, my: null, V: Object.assign({}, V, { g: Object.assign({}, past.g, { turn: -1, over: false, steps: [], can: [] }), prompt: null, summary: [] }) }) : S) || '';
+    $('gameCtl').hidden = !!past;
     $('viewBtn').hidden = true;
     $('viewBtn').textContent = T3.on() ? 'Switch to 2D' : 'Switch to 3D';
   }
@@ -504,6 +549,7 @@ function renderRoom() {
   }
   $('next').hidden = !(c.mode !== 'guest' && V.done && !waiting);
   if (!waiting && !c.gone) Snd.observe(c, V, me, turn, D);
+  drawReview(c, V, me);
   renderStatus();
 }
 function renderStatus() {
@@ -517,11 +563,13 @@ function renderStatus() {
   else if (S && S.turn) {
     const left = S.dlLeft();
     t = 'Your move. ' + (c.extra && typeof c.extra === 'string' ? c.extra + ' ' : '') + (left ? `${left}s left.` : '');
-  } else if (V.done) t = myS && myS.stack <= 0 ? 'You are out of chips. They are free, so you get a fresh stack next round.' : 'Round over. The next one starts in a moment.';
+  } else if (V.done && c.mode === 'solo' && REVIEW.includes(c.game)) t = 'Game over. Review your moves, or start the next game when you are ready.';
+  else if (V.done) t = myS && myS.stack <= 0 ? 'You are out of chips. They are free, so you get a fresh stack next round.' : 'Round over. The next one starts in a moment.';
   else if (V.prompt && V.seats[V.prompt.seat]) {
     const a = V.seats[V.prompt.seat];
     t = a.u ? (a.u === c.uid ? 'Sending your move…' : `Waiting for <b>${esc(seatName(a))}</b>`) : `<b>${esc(a.n)}</b> is thinking…`;
   }
+  if (c.hist && c.hist.view) t = 'Reviewing. Press Done to go back to the game.';
   $('status').innerHTML = t;
 }
 setInterval(() => { if (cur && cur.V && cur.dlAt > Date.now()) renderStatus(); }, 1000);
@@ -540,7 +588,14 @@ async function answer(a) {
 }
 
 /* ----- wiring ----- */
-$('nextBtn').onclick = () => { if (cur && cur.G && cur.G.nextResolve) cur.G.nextResolve(); };
+$('nextBtn').onclick = () => { if (!cur || !cur.G || !cur.G.nextResolve) return; if (cur.hist && cur.hist.view) reviewEnd(); cur.G.hold = false; cur.G.nextResolve(); };
+$('rvwOpen').onclick = () => { const h = cur && cur.hist; if (h && reviewList(h)) reviewTo(reviewList(h).length - 1); };
+$('rvwFirst').onclick = () => reviewTo(0);
+$('rvwPrev').onclick = () => reviewTo(cur.hist.at - 1);
+$('rvwNext').onclick = () => reviewTo(cur.hist.at + 1);
+$('rvwLast').onclick = () => reviewTo(1e9);
+$('rvwDone').onclick = reviewEnd;
+document.addEventListener('keydown', e => { if (cur && cur.hist && cur.hist.view && !$('room').hidden && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); reviewTo(cur.hist.at + (e.key === 'ArrowLeft' ? -1 : 1)); } });
 $('leaveBtn').onclick = leaveRoom;
 $('roomBackBtn').onclick = () => { if (!cur) return; selGame = cur.game; show('home'); renderHome(); try { location.hash = selGame; } catch {} window.scrollTo(0, 0); };
 $('resumeBtn').onclick = () => { if (!cur) return; show('room'); renderRoom(); setTimeout(() => window.dispatchEvent(new Event('resize')), 50); };
