@@ -12,7 +12,7 @@ const ALL = []; for (let a = 0; a < COLS; a++) for (let b = 0; b < COLS; b++) fo
 const okGuess = x => Array.isArray(x) && x.length === LEN && x.every(v => Number.isInteger(v) && v >= 0 && v < COLS);
 async function round(G, io) {
   const P = G.players, n = P.length;
-  const C = G.c = { secret: Array.from({ length: LEN }, () => rnd(COLS)), rows: [], turn: (G.round - 1) % n, over: false, winner: -1 };
+  const C = G.c = { secret: Array.from({ length: LEN }, () => rnd(COLS)), rows: [], turn: G.first % n, over: false, winner: -1 };
   let cands = ALL;
   io.render(); await io.sleep(400);
   while (!C.over) {

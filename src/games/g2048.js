@@ -25,7 +25,7 @@ function botMove(b) {
 }
 async function round(G, io) {
   const P = G.players, n = P.length;
-  const R = G.g48 = { boards: P.map(() => spawn(spawn(Array(16).fill(0)))), score: P.map(() => 0), moves: P.map(() => 0), done: P.map(() => false), turn: 0, over: false, winners: [], hit: -1 };
+  const R = G.g48 = { boards: P.map(() => spawn(spawn(Array(16).fill(0)))), score: P.map(() => 0), moves: P.map(() => 0), done: P.map(() => false), turn: G.first % n, over: false, winners: [], hit: -1 };
   io.render(); await io.sleep(400);
   while (!R.over) {
     const act = R.done.map((d, i) => (d ? -1 : i)).filter(i => i >= 0);

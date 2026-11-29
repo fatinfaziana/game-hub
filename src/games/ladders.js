@@ -13,7 +13,7 @@ function step(pos, roll) {
 }
 async function round(G, io) {
   const P = G.players, n = P.length;
-  const L = G.l = { pos: P.map(() => 0), turn: (G.round - 1) % n, die: 0, note: '', over: false, winner: -1, moves: 0 };
+  const L = G.l = { pos: P.map(() => 0), turn: G.first % n, die: 0, note: '', over: false, winner: -1, moves: 0 };
   io.render();
   await io.sleep(500);
   while (!L.over) {

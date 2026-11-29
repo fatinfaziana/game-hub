@@ -61,7 +61,7 @@ const nearest = (from, list) => { for (let d = 1; d <= 40; d++) { const q = (fro
 async function round(G, io) {
   const P = G.players, n = P.length;
   const T = G.mo = { pos: P.map(() => 0), cash: P.map(() => START), own: Array(40).fill(-1), hs: Array(40).fill(0), mort: Array(40).fill(0), jail: P.map(() => 0), out: P.map(() => false),
-    turn: (G.round - 1) % n, phase: 'roll', dice: [0, 0], rollN: 0, mv: { k: 0, i: -1, tp: false, back: false }, note: '', card: null, owe: 0, buy: -1, over: false, winner: -1, turns: 0, rd: 1 };
+    turn: G.first % n, phase: 'roll', dice: [0, 0], rollN: 0, mv: { k: 0, i: -1, tp: false, back: false }, note: '', card: null, owe: 0, buy: -1, over: false, winner: -1, turns: 0, rd: 1 };
   const alive = () => P.map((_, i) => i).filter(i => !T.out[i]);
   const say = (i, a, b) => io.ev(P[i], a, b || a);
   const move = (i, to, o) => { o = o || {}; const from = T.pos[i]; T.pos[i] = to; T.mv = { k: T.mv.k + 1, i, tp: !!o.tp, back: !!o.back }; return from; };

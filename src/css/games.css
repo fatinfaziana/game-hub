@@ -219,6 +219,8 @@
 /* mancala */
 .mc { display: flex; align-items: stretch; gap: 8px; width: min(100%, 480px); background: #6b3f2a; padding: 10px; border-radius: 18px; border: 4px solid #4a2a1b; }
 .mc-rows { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; } .mc-r { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.mc.seven { gap: 5px; padding: 7px; } .mc.seven .mc-r { grid-template-columns: repeat(7, 1fr); gap: 3px; } .mc.seven .mc-s { width: clamp(32px, 9vw, 56px); }
+#styNote { margin: 6px 0 0; }
 .mc-p, .mc-s { background: #3d2316; border: 0; color: var(--cream); border-radius: 999px; display: grid; place-items: center; font: 800 clamp(15px, 4.5vw, 22px) var(--display); aspect-ratio: 1; padding: 0; min-width: 0; }
 .mc-p.ok { cursor: pointer; background: #5a3624; box-shadow: 0 0 0 2px var(--gold); } .mc-p:disabled { cursor: default; } .mc-p.last { box-shadow: 0 0 0 2px rgba(242,180,65,.6); }
 .mc-s { aspect-ratio: auto; width: clamp(40px, 11vw, 60px); border-radius: 30px; } .mc-s.me { background: #4b2c1b; box-shadow: inset 0 0 0 2px var(--gold); }

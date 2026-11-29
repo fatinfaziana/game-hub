@@ -3,7 +3,7 @@
 const ANTE = 20, SYMS = ['🍎', '🍋', '🍇', '🍒', '⭐', '🌙', '🔥', '🍀'];
 async function round(G, io) {
   const P = G.players, n = P.length;
-  const M = G.m = { cards: shuffle([...SYMS, ...SYMS]), st: Array(16).fill(0), turn: (G.round - 1) % n, score: P.map(() => 0), over: false, known: {}, pick: [] };
+  const M = G.m = { cards: shuffle([...SYMS, ...SYMS]), st: Array(16).fill(0), turn: G.first % n, score: P.map(() => 0), over: false, known: {}, pick: [] };
   const down = () => M.st.map((s, i) => (s === 0 ? i : -1)).filter(i => i >= 0);
   const botPick = (first) => {
     const d = down(), mem = Object.entries(M.known).filter(([i]) => M.st[i] === 0 && Math.random() > [0.5, 0.15, 0.03][G.level == null ? 1 : G.level]).map(([i, s]) => [+i, s]);

@@ -85,7 +85,7 @@ function botMove(R, i) {
 async function round(G, io) {
   await Dict.load();
   const P = G.players, n = P.length;
-  const R = G.sc = { board: Array(N * N).fill(''), racks: P.map(() => []), score: P.map(() => 0), turn: (G.round - 1) % n, bag: newBag(), passes: 0, over: false, winners: [], last: null, first: true };
+  const R = G.sc = { board: Array(N * N).fill(''), racks: P.map(() => []), score: P.map(() => 0), turn: G.first % n, bag: newBag(), passes: 0, over: false, winners: [], last: null, first: true };
   for (let i = 0; i < n; i++) drawTiles(R, i);
   io.render(); await io.sleep(600);
   while (!R.over) {

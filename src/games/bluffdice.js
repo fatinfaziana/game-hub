@@ -5,7 +5,7 @@ const FACE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 const higher = (b, q, f) => !b || q > b.q || (q === b.q && f > b.f);
 async function round(G, io) {
   const P = G.players, n = P.length, total = n * DICE;
-  const D = G.b = { dice: P.map(() => Array.from({ length: DICE }, () => 1 + rnd(6))), bid: null, by: -1, turn: (G.round - 1) % n, over: false, reveal: false, count: 0, winner: -1, loser: -1, total };
+  const D = G.b = { dice: P.map(() => Array.from({ length: DICE }, () => 1 + rnd(6))), bid: null, by: -1, turn: G.first % n, over: false, reveal: false, count: 0, winner: -1, loser: -1, total };
   io.render(); await io.sleep(600);
   while (!D.over) {
     const i = D.turn, p = P[i]; io.render();

@@ -55,7 +55,7 @@ register({ id: 'pong', name: 'Table Tennis', icon: '🏓', tag: 'Beat the comput
   make(lv) {
     const g = { score: 0, over: false, me: 0, cpu: 0, px: W / 2, ax: W / 2, k: { l: 0, r: 0 }, b: null, srv: 1, wait: 1, t: 0, msg: 'Game over' }, PW = LV(lv, 84, 72, 62), AS = LV(lv, 140, 205, 275), base = LV(lv, 230, 270, 320);
     const serve = dir => { g.b = { x: W / 2, y: H / 2 + 10, vx: R(-110, 110), vy: dir * base, sp: base }; g.wait = 0.9; };
-    serve(1);
+    serve(Math.random() < 0.5 ? 1 : -1);
     g.update = dt => {
       g.t += dt; g.px = clamp(g.px + (g.k.r - g.k.l) * 340 * dt, PW / 2, W - PW / 2); const b = g.b;
       const tx = b.vy < 0 ? b.x + R(-1, 1) * 0 : W / 2; g.ax += clamp(tx - g.ax, -AS * dt, AS * dt); g.ax = clamp(g.ax, PW / 2, W - PW / 2);

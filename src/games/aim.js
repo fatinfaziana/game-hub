@@ -36,7 +36,7 @@ function dartBotAim(rem) {
 }
 async function dartRound(G, io) {
   const P = G.players, n = P.length, START = 101;
-  const D = G.dt = { rem: P.map(() => START), turn: (G.round - 1) % n, darts: [], prev: [], over: false, winner: -1, bust: false, turns: 0 };
+  const D = G.dt = { rem: P.map(() => START), turn: G.first % n, darts: [], prev: [], over: false, winner: -1, bust: false, turns: 0 };
   io.render(); await io.sleep(500);
   while (!D.over) {
     const i = D.turn, p = P[i]; let cur = D.rem[i], bust = false; D.darts = []; D.bust = false;
@@ -216,8 +216,8 @@ async function archRound(G, io) {
   const A = G.ar = { score: P.map(() => 0), shots: [], turn: -1, wind: { dx: 0, dy: 0 }, end: 0, arrow: 0, over: false, winners: [], last: null };
   io.render(); await io.sleep(500);
   for (let e = 1; e <= ENDS; e++) for (let k = 1; k <= PER_END; k++) {
-    for (let i = 0; i < n; i++) {
-      const p = P[i]; A.end = e; A.arrow = k; A.turn = i;
+    for (let j = 0; j < n; j++) {
+      const i = (G.first + j) % n, p = P[i]; A.end = e; A.arrow = k; A.turn = i;
       A.wind = { dx: +(clampN(gauss() * 0.09, 0.2)).toFixed(3), dy: +(clampN(gauss() * 0.05, 0.12)).toFixed(3) }; io.render();
       const a = await io.turn(p, { end: e, arrow: k, wind: A.wind }, { auto: { t: 'shoot', x: -A.wind.dx, y: -A.wind.dy },
         validate: x => (x && x.t === 'shoot' && okPt(x) ? { t: 'shoot', x: x.x, y: x.y } : null),

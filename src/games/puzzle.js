@@ -110,7 +110,7 @@ function makeRound(def) {
     const Z = G.z = { pub: z.pub, results: P.map(() => ''), turn: -1, over: false, answer: null, hint: '', game: G.game };
     io.render();
     await io.sleep(600);
-    const start = (G.round - 1) % n;
+    const start = G.first % n;
     for (let k = 0; k < n; k++) {
       const i = (start + k) % n, p = P[i];
       let solved = false, skipped = false;

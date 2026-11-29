@@ -7,7 +7,7 @@ const cardHTML = c => faceHTML(LAB[rank(c)], SUI[c & 3], red(c));
 async function round(G, io) {
   const P = G.players, n = P.length;
   const deck = shuffle([...Array(52).keys()]);
-  const H = G.hl = { cur: deck.pop(), alive: P.map(() => true), streak: P.map(() => 0), turn: (G.round - 1) % n, over: false, winners: [], last: null, count: 0 };
+  const H = G.hl = { cur: deck.pop(), alive: P.map(() => true), streak: P.map(() => 0), turn: G.first % n, over: false, winners: [], last: null, count: 0 };
   const next = i => { for (let k = 1; k <= n; k++) { const j = (i + k) % n; if (H.alive[j]) return j; } return i; };
   if (!H.alive[H.turn]) H.turn = next(H.turn);
   io.render(); await io.sleep(600);

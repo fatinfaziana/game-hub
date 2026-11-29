@@ -712,6 +712,8 @@ body { margin: 0; }
 /* mancala */
 .mc { display: flex; align-items: stretch; gap: 8px; width: min(100%, 480px); background: #6b3f2a; padding: 10px; border-radius: 18px; border: 4px solid #4a2a1b; }
 .mc-rows { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; } .mc-r { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.mc.seven { gap: 5px; padding: 7px; } .mc.seven .mc-r { grid-template-columns: repeat(7, 1fr); gap: 3px; } .mc.seven .mc-s { width: clamp(32px, 9vw, 56px); }
+#styNote { margin: 6px 0 0; }
 .mc-p, .mc-s { background: #3d2316; border: 0; color: var(--cream); border-radius: 999px; display: grid; place-items: center; font: 800 clamp(15px, 4.5vw, 22px) var(--display); aspect-ratio: 1; padding: 0; min-width: 0; }
 .mc-p.ok { cursor: pointer; background: #5a3624; box-shadow: 0 0 0 2px var(--gold); } .mc-p:disabled { cursor: default; } .mc-p.last { box-shadow: 0 0 0 2px rgba(242,180,65,.6); }
 .mc-s { aspect-ratio: auto; width: clamp(40px, 11vw, 60px); border-radius: 30px; } .mc-s.me { background: #4b2c1b; box-shadow: inset 0 0 0 2px var(--gold); }
@@ -1228,6 +1230,7 @@ body.land.landjoin #browse .gamegrid { display: none; }
         </div>
       </div>
 
+      <div class="lvlrow" id="styRow" hidden><h3>Style of play</h3><div class="chips-pick" id="styChips" role="group" aria-label="Style of play"></div><p class="hint" id="styNote"></p></div>
       <div class="lvlrow" id="lvlRow" hidden><h3>Level</h3><div class="chips-pick" id="lvlChips" role="group" aria-label="Difficulty level"></div></div>
 
       <div class="modes" id="modes" role="group" aria-label="How do you want to play?">
@@ -3553,7 +3556,7 @@ function makeRound(def) {
     const Z = G.z = { pub: z.pub, results: P.map(() => ''), turn: -1, over: false, answer: null, hint: '', game: G.game };
     io.render();
     await io.sleep(600);
-    const start = (G.round - 1) % n;
+    const start = G.first % n;
     for (let k = 0; k < n; k++) {
       const i = (start + k) % n, p = P[i];
       let solved = false, skipped = false;
@@ -3667,7 +3670,7 @@ function botGuess(H) {
 async function round(G, io) {
   const P = G.players, n = P.length;
   const lv = G.level == null ? 1 : G.level, pool = WORDS.filter(w => lv === 0 ? w.length <= 6 : lv === 2 ? w.length >= 7 : true), word = pool[rnd(pool.length)];
-  const H = G.h = { word, hint: lv === 0 ? 1 : 0, lv, guessed: [], wrong: 0, turn: (G.round - 1) % n, over: false, winner: -1, lost: false };
+  const H = G.h = { word, hint: lv === 0 ? 1 : 0, lv, guessed: [], wrong: 0, turn: G.first % n, over: false, winner: -1, lost: false };
   io.render();
   await io.sleep(600);
   while (!H.over) {
@@ -3847,7 +3850,7 @@ function botMove(b, who, lv = 1) {
 
 async function round(G, io) {
   const P = G.players;
-  const F = G.f = { b: Array(COLS * ROWS).fill(-1), turn: (G.round - 1) % 2, over: false, winner: -1, last: -1, line: [] };
+  const F = G.f = { b: Array(COLS * ROWS).fill(-1), turn: G.first % 2, over: false, winner: -1, last: -1, line: [] };
   io.render();
   await io.sleep(500);
   while (!F.over) {
@@ -3929,32 +3932,41 @@ function newBoard() {
   for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2 === 1) { if (r < 3) b[r * 8 + c] = 2; else if (r > 4) b[r * 8 + c] = 0; }
   return b;
 }
-function jumps(b, from, sq, v, caps, path, out) {
-  const r = sq >> 3, c = sq & 7; let any = false;
-  for (const [dr, dc] of dirsOf(v)) {
-    const lr = r + 2 * dr, lc = c + 2 * dc;
-    if (lr < 0 || lr > 7 || lc < 0 || lc > 7) continue;
-    const m = (r + dr) * 8 + c + dc, l = lr * 8 + lc;
-    if (b[m] < 0 || side(b[m]) === side(v) || caps.includes(m) || b[l] >= 0) continue;
-    any = true;
-    const ncaps = [...caps, m], npath = [...path, l];
-    if (crowns(v, lr)) out.push({ from, path: npath, caps: ncaps });          // a man that reaches the far row stops there
-    else if (!jumps(b, from, l, v, ncaps, npath, out)) out.push({ from, path: npath, caps: ncaps });
+// style st: 0 classic (English), 1 flying kings, 2 free capture (jumping is optional)
+const DIAG = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+const on = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+function jumps(b, from, sq, v, caps, path, out, st) {
+  const r = sq >> 3, c = sq & 7, fly = st === 1 && isK(v); let any = false;
+  for (const [dr, dc] of st === 1 ? DIAG : dirsOf(v)) {
+    let er = r + dr, ec = c + dc;
+    if (fly) while (on(er, ec) && b[er * 8 + ec] < 0) { er += dr; ec += dc; }
+    if (!on(er, ec)) continue;
+    const m = er * 8 + ec;
+    if (b[m] < 0 || side(b[m]) === side(v) || caps.includes(m)) continue;
+    for (let lr = er + dr, lc = ec + dc; on(lr, lc) && b[lr * 8 + lc] < 0; lr += dr, lc += dc) {
+      const l = lr * 8 + lc; any = true;
+      const ncaps = [...caps, m], npath = [...path, l];
+      if (st !== 1 && crowns(v, lr)) out.push({ from, path: npath, caps: ncaps });   // classic: a man that reaches the far row stops there
+      else if (!jumps(b, from, l, v, ncaps, npath, out, st)) out.push({ from, path: npath, caps: ncaps });
+      if (!fly) break;
+    }
   }
   return any;
 }
-function legalMoves(b, s) {
+function legalMoves(b, s, st = 0) {
   const jm = [], sm = [];
   for (let sq = 0; sq < 64; sq++) {
     const v = b[sq]; if (v < 0 || side(v) !== s) continue;
-    b[sq] = -1; jumps(b, sq, sq, v, [], [], jm); b[sq] = v;
+    b[sq] = -1; jumps(b, sq, sq, v, [], [], jm, st); b[sq] = v;
     const r = sq >> 3, c = sq & 7;
     for (const [dr, dc] of dirsOf(v)) {
-      const nr = r + dr, nc = c + dc;
-      if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && b[nr * 8 + nc] < 0) sm.push({ from: sq, path: [nr * 8 + nc], caps: [] });
+      for (let nr = r + dr, nc = c + dc; on(nr, nc) && b[nr * 8 + nc] < 0; nr += dr, nc += dc) {
+        sm.push({ from: sq, path: [nr * 8 + nc], caps: [] });
+        if (!(st === 1 && isK(v))) break;
+      }
     }
   }
-  return jm.length ? jm : sm;
+  return st === 2 ? jm.concat(sm) : jm.length ? jm : sm;
 }
 function apply(b, m) {
   const v = b[m.from], to = m.path[m.path.length - 1];
@@ -3971,28 +3983,28 @@ function evalC(b, s) {
   }
   return t;
 }
-function search(b, s, depth, alpha, beta) {
-  const mv = legalMoves(b, s);
+function search(b, s, depth, alpha, beta, st) {
+  const mv = legalMoves(b, s, st);
   if (!mv.length) return -10000 - depth;
   if (depth === 0) return evalC(b, s);
   let best = -1e9;
   for (const m of mv) {
     const nb = b.slice(); apply(nb, m);
-    const v = -search(nb, 1 - s, depth - 1, -beta, -alpha);
+    const v = -search(nb, 1 - s, depth - 1, -beta, -alpha, st);
     if (v > best) best = v;
     if (best > alpha) alpha = best;
     if (alpha >= beta) break;
   }
   return best;
 }
-function botMove(b, s, lv = 1) {
-  const mv = legalMoves(b, s);
+function botMove(b, s, lv = 1, st = 0) {
+  const mv = legalMoves(b, s, st);
   if (mv.length === 1) return mv[0];
   if (Math.random() < [0.4, 0.08, 0][lv]) return mv[rnd(mv.length)];
   let best = mv[0], bs = -1e9;
   for (const m of mv) {
     const nb = b.slice(); apply(nb, m);
-    const v = -search(nb, 1 - s, [2, 4, 6][lv], -1e9, 1e9) + Math.random() * 2;
+    const v = -search(nb, 1 - s, (st === 1 ? [2, 3, 5] : [2, 4, 6])[lv], -1e9, 1e9, st) + Math.random() * 2;
     if (v > bs) { bs = v; best = m; }
   }
   return best;
@@ -4000,12 +4012,12 @@ function botMove(b, s, lv = 1) {
 const same = (m, x) => m.from === x.from && m.path.length === x.path.length && m.path.every((q, k) => q === x.path[k]);
 
 async function round(G, io) {
-  const P = G.players;
-  const F = G.k = { b: newBoard(), turn: (G.round - 1) % 2, over: false, winner: -1, last: null, quiet: 0, plies: 0 };
+  const P = G.players, st = G.style;
+  const F = G.k = { b: newBoard(), turn: G.first % 2, over: false, winner: -1, last: null, quiet: 0, plies: 0 };
   io.render();
   await io.sleep(500);
   while (!F.over) {
-    const i = F.turn, p = P[i], mv = legalMoves(F.b, i);
+    const i = F.turn, p = P[i], mv = legalMoves(F.b, i, st);
     if (!mv.length) { F.over = true; F.winner = 1 - i; break; }
     io.render();
     const a = await io.turn(p, {}, {
@@ -4014,7 +4026,7 @@ async function round(G, io) {
         if (!x || x.t !== 'move' || !Number.isInteger(x.from) || !Array.isArray(x.path) || x.path.length > 12 || !x.path.every(Number.isInteger)) return null;
         const m = mv.find(q => same(q, x)); return m ? { t: 'move', from: m.from, path: m.path } : null;
       },
-      bot: () => { const m = botMove(F.b.slice(), i, G.level); return { t: 'move', from: m.from, path: m.path }; }, think: 900 + Math.random() * 600,
+      bot: () => { const m = botMove(F.b.slice(), i, G.level, st); return { t: 'move', from: m.from, path: m.path }; }, think: 900 + Math.random() * 600,
     });
     const m = mv.find(q => same(q, a));
     const wasMan = !isK(F.b[m.from]);
@@ -4034,14 +4046,14 @@ async function round(G, io) {
 function view(G) {
   const F = G.k;
   if (!F) return { b: Array(64).fill(-1), turn: -1, over: false, winner: -1, last: null, delta: [] };
-  return { b: F.b, turn: F.over ? -1 : F.turn, over: F.over, winner: F.winner, last: F.last, delta: G.players.map(p => (F.over ? p.delta || 0 : 0)) };
+  return { st: G.style, b: F.b, turn: F.over ? -1 : F.turn, over: F.over, winner: F.winner, last: F.last, delta: G.players.map(p => (F.over ? p.delta || 0 : 0)) };
 }
 
 /* ----- screen: tap a piece, then tap where it goes (for a multi-jump, tap each landing in turn) ----- */
 let S0 = null, pick = null, chosen = [];
 function draw() {
   const S = S0, g = S.V.g, flip = S.me === 1;
-  const mine = S.turn ? legalMoves(g.b.slice(), S.me) : [];
+  const mine = S.turn ? legalMoves(g.b.slice(), S.me, g.st) : [];
   let cand = [], hints = new Set(), movable = new Set(mine.map(m => m.from));
   if (pick !== null) {
     cand = mine.filter(m => m.from === pick && chosen.every((q, k) => m.path[k] === q));
@@ -4067,7 +4079,7 @@ const ui = {
     ctl.innerHTML = `<p class="hint bt-hint" id="ckHint"></p>`;
     $('ck').onclick = e => {
       const b = e.target.closest('[data-sq]'); if (!b || !S0 || !S0.turn) return;
-      const sq = +b.dataset.sq, mine = legalMoves(S0.V.g.b.slice(), S0.me);
+      const sq = +b.dataset.sq, mine = legalMoves(S0.V.g.b.slice(), S0.me, S0.V.g.st);
       if (pick !== null) {
         const cand = mine.filter(m => m.from === pick && chosen.every((q, k) => m.path[k] === q) && m.path[chosen.length] === sq);
         if (cand.length) {
@@ -4089,7 +4101,7 @@ const ui = {
     $('ckSeats').innerHTML = plates(S, { turn: g.turn, delta: g.delta, dot: true, doing: 'Moving…' });
     draw();
     $('ckBanner').innerHTML = g.over && V.summary.length ? `<span>${g.winner >= 0 ? S.text(V.summary.find(e => e.p === g.winner) || V.summary[0]) : 'Draw. Everyone keeps their chips.'}</span>` : '';
-    const must = S.turn && legalMoves(g.b.slice(), S.me).some(m => m.caps.length);
+    const must = S.turn && g.st !== 2 && legalMoves(g.b.slice(), S.me, g.st).some(m => m.caps.length);
     $('ckHint').textContent = S.turn ? (pick === null ? (must ? 'You must capture. Tap a glowing piece.' : 'Your turn. Tap one of your glowing pieces.') : chosen.length ? 'Keep jumping. Tap the next square.' : 'Now tap the square to move to.') : '';
     return '';
   },
@@ -4097,12 +4109,17 @@ const ui = {
 
 Club.register({
   id: 'checkers', cat: 'board', name: 'Checkers', tag: 'Jump your opponent’s pieces and crown your kings.', min: 2, max: 2, soloBots: 1, roundWord: 'Game', levels: true,
+  styles: [
+    { name: 'Classic', note: 'English draughts: men move and jump forward, kings one square. You must capture.' },
+    { name: 'Flying kings', note: 'Kings glide any distance on a diagonal, and ordinary pieces may also capture backwards.' },
+    { name: 'Free capture', note: 'Relaxed house rules: capturing is your choice, never forced.' }],
   art: () => ['p0', 'p1', 'p0'].map(c => `<div class="disc ${c}"></div>`).join(''),
   rules: `<p><b>Goal:</b> capture all of your opponent’s pieces, or leave them with no move.</p>
     <ol><li>Two players take turns. Each starts with 12 pieces on the dark squares. You are gold or cream; yours start at the bottom of your screen.</li>
     <li>Tap one of your glowing pieces, then tap the dark square to move to. Pieces move one square diagonally <b>forward</b>.</li>
     <li>To capture, jump over an enemy piece that is next to yours, landing on the empty square behind it. <b>If you can capture, you must.</b> If you can jump again from where you land, keep going by tapping each landing square.</li>
     <li>A piece that reaches the far row is crowned a <b>king</b> (♛). Kings can move and jump both forwards and backwards.</li>
+    <li>Pick a <b>style of play</b> before you start: Classic, Flying kings (long-range kings, backward captures) or Free capture (jumping is optional). The rules above are Classic.</li>
     <li>If neither side captures or moves a plain piece for a long time, the game is a draw.</li>
     <li>Each player puts in ${ANTE} chips and the winner takes both stakes. A draw returns the chips.</li></ol>`,
   round, view, ui,
@@ -4125,7 +4142,7 @@ function step(pos, roll) {
 }
 async function round(G, io) {
   const P = G.players, n = P.length;
-  const L = G.l = { pos: P.map(() => 0), turn: (G.round - 1) % n, die: 0, note: '', over: false, winner: -1, moves: 0 };
+  const L = G.l = { pos: P.map(() => 0), turn: G.first % n, die: 0, note: '', over: false, winner: -1, moves: 0 };
   io.render();
   await io.sleep(500);
   while (!L.over) {
@@ -4264,33 +4281,33 @@ const ANTE = 20;
 const LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
 const winLine = b => LINES.find(l => b[l[0]] >= 0 && b[l[0]] === b[l[1]] && b[l[1]] === b[l[2]]) || null;
 const open = b => b.map((v, i) => (v < 0 ? i : -1)).filter(i => i >= 0);
-function mm(b, who, me) {                       // best outcome for `me` if `who` is to move
-  const w = winLine(b); if (w) return b[w[0]] === me ? 10 : -10;
+function mm(b, who, me, f = 1) {                       // best outcome for `me` if `who` is to move
+  const w = winLine(b); if (w) return (b[w[0]] === me ? 10 : -10) * f;
   const o = open(b); if (!o.length) return 0;
   let best = who === me ? -99 : 99;
-  for (const i of o) { b[i] = who; const v = mm(b, 1 - who, me) + (who === me ? -0.01 : 0.01); b[i] = -1; best = who === me ? Math.max(best, v) : Math.min(best, v); }
+  for (const i of o) { b[i] = who; const v = mm(b, 1 - who, me, f) + (who === me ? -0.01 : 0.01); b[i] = -1; best = who === me ? Math.max(best, v) : Math.min(best, v); }
   return best;
 }
-function botMove(b, me, lv = 1) {
+function botMove(b, me, lv = 1, rev = false) {
   const o = open(b);
   if (Math.random() < [0.5, 0.12, 0][lv]) return o[rnd(o.length)];
   let best = o[0], bs = -99;
-  for (const i of shuffle(o.slice())) { b[i] = me; const v = mm(b, 1 - me, me); b[i] = -1; if (v > bs) { bs = v; best = i; } }
+  for (const i of shuffle(o.slice())) { b[i] = me; const v = mm(b, 1 - me, me, rev ? -1 : 1); b[i] = -1; if (v > bs) { bs = v; best = i; } }
   return best;
 }
 async function round(G, io) {
   const P = G.players;
-  const F = G.t = { b: Array(9).fill(-1), turn: (G.round - 1) % 2, over: false, winner: -1, line: [] };
+  const F = G.t = { b: Array(9).fill(-1), turn: G.first % 2, over: false, winner: -1, line: [] };
   io.render(); await io.sleep(400);
   while (!F.over) {
     const i = F.turn, p = P[i];
     io.render();
     const a = await io.turn(p, {}, { auto: { t: 'mark', i: open(F.b)[0] },
       validate: x => (x && x.t === 'mark' && Number.isInteger(x.i) && x.i >= 0 && x.i < 9 && F.b[x.i] < 0 ? { t: 'mark', i: x.i } : null),
-      bot: () => ({ t: 'mark', i: botMove(F.b.slice(), i, G.level) }), think: 700 + Math.random() * 400 });
+      bot: () => ({ t: 'mark', i: botMove(F.b.slice(), i, G.level, G.style === 1) }), think: 700 + Math.random() * 400 });
     F.b[a.i] = i; io.ev(p, `plays square ${a.i + 1}`, `play square ${a.i + 1}`);
     const w = winLine(F.b);
-    if (w) { F.over = true; F.winner = i; F.line = w; } else if (!open(F.b).length) F.over = true; else F.turn = 1 - i;
+    if (w) { F.over = true; F.winner = G.style === 1 ? 1 - i : i; F.line = w; } else if (!open(F.b).length) F.over = true; else F.turn = 1 - i;
     io.render();
   }
   settlePot(G, ANTE, F.winner >= 0 ? [F.winner] : []); potSummary(G);
@@ -4323,9 +4340,12 @@ const ui = {
 };
 Club.register({
   id: 'tictactoe', cat: 'mind', name: 'Tic-Tac-Toe', tag: 'Three in a row wins. A quick duel for two.', min: 2, max: 2, soloBots: 1, roundWord: 'Game', levels: true,
+  styles: [
+    { name: 'Classic', note: 'Three in a row wins.' },
+    { name: 'Reverse', note: 'Make three in a row and you LOSE.' }],
   art: () => ['✕', '○', '✕'].map(c => `<div class="ltile">${c}</div>`).join(''),
   rules: `<p><b>Goal:</b> get three of your marks in a row before your opponent.</p>
-    <ol><li>Two players take turns. One plays ✕ (gold), the other ○ (cream). The first player changes each game.</li>
+    <ol><li>Two players take turns. One plays ✕ (gold), the other ○ (cream). Who starts is drawn at random each game.</li>
     <li>On your turn, tap an empty square to place your mark.</li>
     <li>Three in a row across, down or diagonally wins.</li>
     <li>If all nine squares fill up with no line, it is a draw.</li>
@@ -4339,7 +4359,7 @@ Club.register({
 const ANTE = 20, SYMS = ['🍎', '🍋', '🍇', '🍒', '⭐', '🌙', '🔥', '🍀'];
 async function round(G, io) {
   const P = G.players, n = P.length;
-  const M = G.m = { cards: shuffle([...SYMS, ...SYMS]), st: Array(16).fill(0), turn: (G.round - 1) % n, score: P.map(() => 0), over: false, known: {}, pick: [] };
+  const M = G.m = { cards: shuffle([...SYMS, ...SYMS]), st: Array(16).fill(0), turn: G.first % n, score: P.map(() => 0), over: false, known: {}, pick: [] };
   const down = () => M.st.map((s, i) => (s === 0 ? i : -1)).filter(i => i >= 0);
   const botPick = (first) => {
     const d = down(), mem = Object.entries(M.known).filter(([i]) => M.st[i] === 0 && Math.random() > [0.5, 0.15, 0.03][G.level == null ? 1 : G.level]).map(([i, s]) => [+i, s]);
@@ -4426,7 +4446,7 @@ const ALL = []; for (let a = 0; a < COLS; a++) for (let b = 0; b < COLS; b++) fo
 const okGuess = x => Array.isArray(x) && x.length === LEN && x.every(v => Number.isInteger(v) && v >= 0 && v < COLS);
 async function round(G, io) {
   const P = G.players, n = P.length;
-  const C = G.c = { secret: Array.from({ length: LEN }, () => rnd(COLS)), rows: [], turn: (G.round - 1) % n, over: false, winner: -1 };
+  const C = G.c = { secret: Array.from({ length: LEN }, () => rnd(COLS)), rows: [], turn: G.first % n, over: false, winner: -1 };
   let cands = ALL;
   io.render(); await io.sleep(400);
   while (!C.over) {
@@ -4494,7 +4514,7 @@ Club.register({
 const ANTE = 20, TOP = 100, MAXG = 40;
 async function round(G, io) {
   const P = G.players, n = P.length;
-  const H = G.n = { secret: 1 + rnd(TOP), lo: 1, hi: TOP, turn: (G.round - 1) % n, hist: [], over: false, winner: -1 };
+  const H = G.n = { secret: 1 + rnd(TOP), lo: 1, hi: TOP, turn: G.first % n, hist: [], over: false, winner: -1 };
   io.render(); await io.sleep(400);
   while (!H.over) {
     const i = H.turn, p = P[i]; io.render();
@@ -4561,7 +4581,7 @@ const FACE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 const higher = (b, q, f) => !b || q > b.q || (q === b.q && f > b.f);
 async function round(G, io) {
   const P = G.players, n = P.length, total = n * DICE;
-  const D = G.b = { dice: P.map(() => Array.from({ length: DICE }, () => 1 + rnd(6))), bid: null, by: -1, turn: (G.round - 1) % n, over: false, reveal: false, count: 0, winner: -1, loser: -1, total };
+  const D = G.b = { dice: P.map(() => Array.from({ length: DICE }, () => 1 + rnd(6))), bid: null, by: -1, turn: G.first % n, over: false, reveal: false, count: 0, winner: -1, loser: -1, total };
   io.render(); await io.sleep(600);
   while (!D.over) {
     const i = D.turn, p = P[i]; io.render();
@@ -4656,26 +4676,29 @@ Club.register({
 /* ---------- Nim: a two-player thinking game ---------- */
 (function () {
 const ANTE = 20;
-function botMove(piles, lv = 1) {
+function botMove(piles, lv = 1, mis = false) {
   const x = piles.reduce((a, b) => a ^ b, 0), moves = [];
   piles.forEach((n, i) => { for (let k = 1; k <= n; k++) moves.push({ pile: i, take: k }); });
   if (Math.random() < [0.55, 0.15, 0][lv]) return moves[rnd(moves.length)];
-  if (x) { const good = moves.filter(m => (piles.reduce((a, b, i) => a ^ (i === m.pile ? b - m.take : b), 0)) === 0); if (good.length) return good[rnd(good.length)]; }
+  if (mis) {                                   // last stick loses: same idea until only single sticks are left
+    const good = moves.filter(m => { const a = piles.map((n, i) => (i === m.pile ? n - m.take : n)); if (!a.some(n => n)) return false; return a.every(n => n <= 1) ? a.filter(n => n).length % 2 === 1 : a.reduce((p, q) => p ^ q, 0) === 0; });
+    if (good.length) return good[rnd(good.length)];
+  } else if (x) { const good = moves.filter(m => (piles.reduce((a, b, i) => a ^ (i === m.pile ? b - m.take : b), 0)) === 0); if (good.length) return good[rnd(good.length)]; }
   const big = piles.indexOf(Math.max(...piles)); return { pile: big, take: 1 };
 }
 async function round(G, io) {
   const P = G.players;
-  const N = G.nm = { piles: [3, 4, 5], turn: (G.round - 1) % 2, over: false, winner: -1, last: null };
+  const N = G.nm = { piles: [3, 4, 5], turn: G.first % 2, over: false, winner: -1, last: null };
   io.render(); await io.sleep(400);
   while (!N.over) {
     const i = N.turn, p = P[i]; io.render();
     const first = N.piles.findIndex(n => n > 0);
     const a = await io.turn(p, {}, { auto: { t: 'take', pile: first, take: 1 },
       validate: x => (x && x.t === 'take' && Number.isInteger(x.pile) && Number.isInteger(x.take) && x.pile >= 0 && x.pile < 3 && x.take >= 1 && x.take <= N.piles[x.pile] ? { t: 'take', pile: x.pile, take: x.take } : null),
-      bot: () => Object.assign({ t: 'take' }, botMove(N.piles, G.level)), think: 1000 + Math.random() * 600 });
+      bot: () => Object.assign({ t: 'take' }, botMove(N.piles, G.level, G.style === 1)), think: 1000 + Math.random() * 600 });
     N.piles[a.pile] -= a.take; N.last = { pile: a.pile, take: a.take };
     io.ev(p, `takes ${a.take} from row ${a.pile + 1}`, `take ${a.take} from row ${a.pile + 1}`);
-    if (N.piles.every(n => n === 0)) { N.over = true; N.winner = i; } else N.turn = 1 - i;
+    if (N.piles.every(n => n === 0)) { N.over = true; N.winner = G.style === 1 ? 1 - i : i; } else N.turn = 1 - i;
     io.render();
   }
   settlePot(G, ANTE, [N.winner]); potSummary(G); io.render();
@@ -4711,6 +4734,9 @@ const ui = {
 };
 Club.register({
   id: 'nim', cat: 'mind', name: 'Nim', tag: 'Take the last stick. A duel of pure thinking.', min: 2, max: 2, soloBots: 1, roundWord: 'Game', levels: true,
+  styles: [
+    { name: 'Last stick wins', note: 'Take the very last stick to win.' },
+    { name: 'Last stick loses', note: 'Whoever is forced to take the last stick loses.' }],
   art: () => ['┃', '┃┃', '┃┃┃'].map(c => `<div class="ltile">${c}</div>`).join(''),
   rules: `<p><b>Goal:</b> take the very last stick.</p>
     <ol><li>Three rows of sticks sit on the table: 3, 4 and 5.</li>
@@ -4797,7 +4823,7 @@ const NAMES = ['Red', 'Gold', 'Green', 'Blue'];
 const okSeq = (x, len) => Array.isArray(x) && x.length === len && x.every(v => Number.isInteger(v) && v >= 0 && v < 4);
 async function round(G, io) {
   const P = G.players, n = P.length;
-  const Q = G.pm = { seq: [], alive: P.map(() => true), turn: (G.round - 1) % n, show: null, over: false, winners: [], sid: 0 };
+  const Q = G.pm = { seq: [], alive: P.map(() => true), turn: G.first % n, show: null, over: false, winners: [], sid: 0 };
   const next = i => { for (let k = 1; k <= n; k++) { const j = (i + k) % n; if (Q.alive[j]) return j; } return i; };
   io.render(); await io.sleep(500);
   while (!Q.over) {
@@ -4973,7 +4999,7 @@ const cardHTML = c => faceHTML(LAB[rank(c)], SUI[c & 3], red(c));
 async function round(G, io) {
   const P = G.players, n = P.length;
   const deck = shuffle([...Array(52).keys()]);
-  const H = G.hl = { cur: deck.pop(), alive: P.map(() => true), streak: P.map(() => 0), turn: (G.round - 1) % n, over: false, winners: [], last: null, count: 0 };
+  const H = G.hl = { cur: deck.pop(), alive: P.map(() => true), streak: P.map(() => 0), turn: G.first % n, over: false, winners: [], last: null, count: 0 };
   const next = i => { for (let k = 1; k <= n; k++) { const j = (i + k) % n; if (H.alive[j]) return j; } return i; };
   if (!H.alive[H.turn]) H.turn = next(H.turn);
   io.render(); await io.sleep(600);
@@ -5088,8 +5114,8 @@ async function round(G, io) {
     const order = shuffle(opts.map((_, i) => i)), shown = order.map(i => opts[i]), right = order.indexOf(c);
     Z.qi = k; Z.q = q; Z.opts = shown; Z.answered = P.map(() => false); Z.reveal = null; Z.n = k + 1; Z.picks = P.map(() => -1);
     io.render(); await io.sleep(700);
-    for (let i = 0; i < n; i++) {
-      Z.turn = i; io.render();
+    for (let j = 0; j < n; j++) {
+      const i = (G.first + j) % n; Z.turn = i; io.render();
       const a = await io.turn(P[i], { q: k + 1 }, { auto: { t: 'ans', i: 0 },
         validate: x => (x && x.t === 'ans' && Number.isInteger(x.i) && x.i >= 0 && x.i < 4 ? { t: 'ans', i: x.i } : null),
         bot: () => ({ t: 'ans', i: Math.random() < [0.4, 0.62, 0.88][G.level == null ? 1 : G.level] ? right : rnd(4) }), think: 1100 + Math.random() * 900 });
@@ -5171,17 +5197,17 @@ function search(b, who, me, d, al, be) {
   }
   return best;
 }
-function botMove(b, who, lv = 1) {
+function botMove(b, who, lv = 1, anti = false) {
   const mv = moves(b, who); if (Math.random() < [0.5, 0.1, 0][lv]) return mv[rnd(mv.length)];
   let best = mv[0], bs = -1e9;
-  for (const i of mv) { const nb = b.slice(); put(nb, i, who); const v = search(nb, 1 - who, who, [1, 2, 3][lv], -1e9, 1e9) + Math.random() * 4; if (v > bs) { bs = v; best = i; } }
+  for (const i of mv) { const nb = b.slice(); put(nb, i, who); const v = anti ? -search(nb, 1 - who, who, 0, -1e9, 1e9) + Math.random() * 4 : search(nb, 1 - who, who, [1, 2, 3][lv], -1e9, 1e9) + Math.random() * 4; if (v > bs) { bs = v; best = i; } }
   return best;
 }
 const count = b => [b.filter(v => v === 0).length, b.filter(v => v === 1).length];
 async function round(G, io) {
   const P = G.players, b = Array(64).fill(-1);
   b[27] = 1; b[28] = 0; b[35] = 0; b[36] = 1;
-  const R = G.rv = { b, turn: (G.round - 1) % 2, over: false, winner: -1, last: -1 };
+  const R = G.rv = { b, turn: G.first % 2, over: false, winner: -1, last: -1 };
   io.render(); await io.sleep(400);
   while (!R.over) {
     let i = R.turn, mv = moves(R.b, i);
@@ -5192,12 +5218,12 @@ async function round(G, io) {
     io.render();
     const a = await io.turn(P[i], {}, { auto: { t: 'place', i: mv[0] },
       validate: x => (x && x.t === 'place' && Number.isInteger(x.i) && mv.includes(x.i) ? { t: 'place', i: x.i } : null),
-      bot: () => ({ t: 'place', i: botMove(R.b.slice(), i, G.level) }), think: 900 + Math.random() * 500 });
+      bot: () => ({ t: 'place', i: botMove(R.b.slice(), i, G.level, G.style === 1) }), think: 900 + Math.random() * 500 });
     const k = put(R.b, a.i, i); R.last = a.i;
     io.ev(P[i], `flips ${k} disc${k === 1 ? '' : 's'}`, `flip ${k} disc${k === 1 ? '' : 's'}`);
     R.turn = 1 - i; io.render();
   }
-  const [c0, c1] = count(R.b); R.winner = c0 === c1 ? -1 : c0 > c1 ? 0 : 1;
+  const [c0, c1] = count(R.b); R.winner = c0 === c1 ? -1 : (c0 > c1) !== (G.style === 1) ? 0 : 1;
   settlePot(G, ANTE, R.winner >= 0 ? [R.winner] : []); potSummary(G);
   io.line(`Final count: ${c0} to ${c1}.`, true); io.render();
 }
@@ -5227,6 +5253,9 @@ const ui = {
 };
 Club.register({
   id: 'reversi', cat: 'board', name: 'Reversi', tag: 'Trap your opponent’s discs between yours and flip them.', min: 2, max: 2, soloBots: 1, roundWord: 'Game', levels: true,
+  styles: [
+    { name: 'Classic', note: 'Most discs at the end wins.' },
+    { name: 'Reverse', note: 'Same moves, but the FEWEST discs at the end wins.' }],
   art: () => ['p0', 'p1', 'p0'].map(c => `<div class="disc ${c}"></div>`).join(''),
   rules: `<p><b>Goal:</b> have more discs than your opponent when the board is full or nobody can move.</p>
     <ol><li>Two players take turns. You are gold or cream. The game starts with two discs of each colour in the middle.</li>
@@ -5278,7 +5307,7 @@ function botMove(b, me, lv = 1) {
 }
 async function round(G, io) {
   const P = G.players;
-  const F = G.gm = { b: Array(N * N).fill(-1), turn: (G.round - 1) % 2, over: false, winner: -1, line: [], last: -1, n: 0 };
+  const F = G.gm = { b: Array(N * N).fill(-1), turn: G.first % 2, over: false, winner: -1, line: [], last: -1, n: 0 };
   io.render(); await io.sleep(400);
   while (!F.over) {
     const i = F.turn, p = P[i]; io.render();
@@ -5331,63 +5360,94 @@ Club.register({
 });
 })();
 
-/* ---------- Mancala (Kalah) ---------- */
+/* ---------- Mancala (Kalah, Congkak, Oware) ---------- */
 (function () {
 const ANTE = 20;
-// pits: seat s owns indices s*7 .. s*7+5, store at s*7+6
-const store = s => s * 7 + 6;
-function sow(b, s, p) {        // returns { again, extra }
-  let seeds = b[s * 7 + p]; b[s * 7 + p] = 0; let i = s * 7 + p;
-  const skip = store(1 - s);
-  while (seeds > 0) { i = (i + 1) % 14; if (i === skip) continue; b[i]++; seeds--; }
-  if (i === store(s)) return { again: true, cap: 0 };
+// styles: 0 Kalah, 1 Congkak, 2 Oware. Seat s owns indices s*(N+1) .. +N-1, with its store at s*(N+1)+N.
+const pitsOf = st => (st === 1 ? 7 : 6), seedsOf = st => (st === 1 ? 7 : 4);
+const storeAt = (s, N) => s * (N + 1) + N;
+const fresh = st => { const N = pitsOf(st), side = [...Array(N).fill(seedsOf(st)), 0]; return [...side, ...side]; };
+const sideSum = (b, s, N) => { let t = 0; for (let p = 0; p < N; p++) t += b[s * (N + 1) + p]; return t; };
+/* Sows pit p of seat s. rec (optional) collects the animation: i = a seed dropped in pit i, -(i+1) = pit i picked up. */
+function sow(b, s, p, st = 0, rec) {
+  const N = (b.length - 2) / 2, len = b.length, from = s * (N + 1) + p, mine = storeAt(s, N), theirs = storeAt(1 - s, N);
+  const own = i => i >= s * (N + 1) && i < mine;
+  let seeds = b[from], i = from, guard = 0; b[from] = 0; if (rec) rec.push(-(from + 1));
+  while (seeds > 0) {
+    i = (i + 1) % len;
+    if (i === theirs || (st === 2 && (i === mine || i === from))) continue;
+    b[i]++; seeds--; if (rec) rec.push(i);
+    // Congkak keeps going: end in a filled house and you pick it all up again
+    if (st === 1 && !seeds && i !== mine && b[i] > 1 && ++guard < 60) { seeds = b[i]; b[i] = 0; if (rec) rec.push(-(i + 1)); }
+  }
+  if (st !== 2 && i === mine) return { again: true, cap: 0 };
   let cap = 0;
-  if (i >= s * 7 && i <= s * 7 + 5 && b[i] === 1) {
-    const opp = (1 - s) * 7 + (5 - (i - s * 7));
-    if (b[opp] > 0) { cap = b[opp] + 1; b[store(s)] += cap; b[opp] = 0; b[i] = 0; }
+  if (st === 2) {                                   // Oware: take 2s and 3s from the far side, backwards
+    const take = [];
+    for (let k = i; k !== mine && k !== theirs && !own(k) && (b[k] === 2 || b[k] === 3); k = (k - 1 + len) % len) take.push(k);
+    const total = take.reduce((a, k) => a + b[k], 0);
+    if (total && total < sideSum(b, 1 - s, N)) { take.forEach(k => { b[k] = 0; }); b[mine] += total; cap = total; }   // never take everything
+  } else if (own(i) && b[i] === 1) {
+    const opp = (1 - s) * (N + 1) + (N - 1 - (i - s * (N + 1)));
+    if (b[opp] > 0) { cap = b[opp] + 1; b[mine] += cap; b[opp] = 0; b[i] = 0; }
   }
   return { again: false, cap };
 }
-const legal = (b, s) => [0, 1, 2, 3, 4, 5].filter(p => b[s * 7 + p] > 0);
-function finish(b) {
-  for (const s of [0, 1]) if (legal(b, s).length === 0) { for (const t of [0, 1]) { for (let p = 0; p < 6; p++) { b[store(t)] += b[t * 7 + p]; b[t * 7 + p] = 0; } } return true; }
-  return false;
+function legal(b, s, st = 0) {
+  const N = (b.length - 2) / 2, all = [...Array(N).keys()].filter(p => b[s * (N + 1) + p] > 0);
+  if (st !== 2 || sideSum(b, 1 - s, N) > 0) return all;
+  return all.filter(p => b[s * (N + 1) + p] >= N - p);         // Oware: you must feed an empty opponent
 }
-function search(b, s, me, d) {
-  if (d === 0 || (legal(b, 0).length === 0 || legal(b, 1).length === 0)) { const c = b.slice(); finish(c); return c[store(me)] - c[store(1 - me)]; }
+// Ends the game when needed; next is the seat about to move.
+function finish(b, st = 0, next = 0) {
+  const N = (b.length - 2) / 2;
+  const over = st === 2 ? b[storeAt(0, N)] > 24 || b[storeAt(1, N)] > 24 || !legal(b, next, st).length : !sideSum(b, 0, N) || !sideSum(b, 1, N);
+  if (over) for (const t of [0, 1]) for (let p = 0; p < N; p++) { b[storeAt(t, N)] += b[t * (N + 1) + p]; b[t * (N + 1) + p] = 0; }
+  return over;
+}
+function search(b, s, me, d, st, al, be) {
+  const N = (b.length - 2) / 2, mv = legal(b, s, st);
+  if (d === 0 || !mv.length || (st !== 2 && (!sideSum(b, 0, N) || !sideSum(b, 1, N)))) { const c = b.slice(); finish(c, st, s); return c[storeAt(me, N)] - c[storeAt(1 - me, N)]; }
   let best = s === me ? -1e9 : 1e9;
-  for (const p of legal(b, s)) { const nb = b.slice(), r = sow(nb, s, p); const v = search(nb, r.again ? s : 1 - s, me, d - 1); best = s === me ? Math.max(best, v) : Math.min(best, v); }
+  for (const p of mv) {
+    const nb = b.slice(), r = sow(nb, s, p, st), v = search(nb, r.again ? s : 1 - s, me, d - 1, st, al, be);
+    if (s === me) { best = Math.max(best, v); al = Math.max(al, v); } else { best = Math.min(best, v); be = Math.min(be, v); }
+    if (be <= al) break;
+  }
   return best;
 }
-function botMove(b, s, lv = 1) {
-  const mv = legal(b, s); if (Math.random() < [0.4, 0.1, 0][lv]) return mv[rnd(mv.length)];
+function botMove(b, s, lv = 1, st = 0) {
+  const mv = legal(b, s, st); if (Math.random() < [0.4, 0.1, 0][lv]) return mv[rnd(mv.length)];
   let best = mv[0], bs = -1e9;
-  for (const p of mv) { const nb = b.slice(), r = sow(nb, s, p); const v = search(nb, r.again ? s : 1 - s, s, [2, 5, 7][lv]) + Math.random() * 0.8; if (v > bs) { bs = v; best = p; } }
+  for (const p of mv) { const nb = b.slice(), r = sow(nb, s, p, st); const v = search(nb, r.again ? s : 1 - s, s, (st === 1 ? [1, 4, 6] : [2, 5, 7])[lv], st, -1e9, 1e9) + Math.random() * 0.8; if (v > bs) { bs = v; best = p; } }
   return best;
 }
+const stepMs = n => Math.round(Math.max(110, Math.min(520, 7000 / Math.max(1, n))));   // long relays move faster
 async function round(G, io) {
-  const P = G.players, b = Array(14).fill(4); b[6] = 0; b[13] = 0;
-  const M = G.mc = { b, turn: (G.round - 1) % 2, over: false, winner: -1, last: -1 };
+  const P = G.players, st = G.style, N = pitsOf(st);
+  const M = G.mc = { b: fresh(st), turn: G.first % 2, over: false, winner: -1, last: -1, steps: [], ply: 0 };
   io.render(); await io.sleep(400);
   while (!M.over) {
     const s = M.turn; io.render();
-    const mv = legal(M.b, s);
+    const mv = legal(M.b, s, st);
     const a = await io.turn(P[s], {}, { auto: { t: 'sow', p: mv[0] },
       validate: x => (x && x.t === 'sow' && Number.isInteger(x.p) && mv.includes(x.p) ? { t: 'sow', p: x.p } : null),
-      bot: () => ({ t: 'sow', p: botMove(M.b.slice(), s, G.level) }), think: 1300 + Math.random() * 600 });
-    M.sown = M.b[s * 7 + a.p]; const r = sow(M.b, s, a.p); M.last = s * 7 + a.p;
+      bot: () => ({ t: 'sow', p: botMove(M.b.slice(), s, G.level, st) }), think: 1300 + Math.random() * 600 });
+    const rec = [], r = sow(M.b, s, a.p, st, rec); M.last = s * (N + 1) + a.p; M.steps = rec; M.ply++;
     io.ev(P[s], r.again ? 'lands in their store and goes again' : r.cap ? `captures ${r.cap}` : 'sows seeds', r.again ? 'land in your store and go again' : r.cap ? `capture ${r.cap}` : 'sow seeds');
-    if (finish(M.b)) M.over = true; else M.turn = r.again ? s : 1 - s;
-    io.render(); await io.sleep(Math.min(6500, 700 + 540 * (M.sown || 0)));
+    const next = r.again ? s : 1 - s;
+    if (finish(M.b, st, next) || M.ply >= 220) M.over = true; else M.turn = next;
+    io.render(); await io.sleep(1200 + stepMs(rec.length) * rec.length);
   }
-  const a = M.b[6], c = M.b[13]; M.winner = a === c ? -1 : a > c ? 0 : 1;
+  if (M.ply >= 220) finish(M.b, 0, 0);
+  const a = M.b[storeAt(0, N)], c = M.b[storeAt(1, N)]; M.winner = a === c ? -1 : a > c ? 0 : 1;
   settlePot(G, ANTE, M.winner >= 0 ? [M.winner] : []); potSummary(G);
   io.line(`Final stores: ${a} to ${c}.`, true); io.render();
 }
 function view(G) {
   const M = G.mc;
-  if (!M) return { b: [4,4,4,4,4,4,0,4,4,4,4,4,4,0], turn: -1, over: false, winner: -1, last: -1, delta: [] };
-  return { b: M.b, turn: M.over ? -1 : M.turn, over: M.over, winner: M.winner, last: M.last, delta: G.players.map(p => (M.over ? p.delta || 0 : 0)) };
+  if (!M) return { st: G.style, b: fresh(G.style), turn: -1, over: false, winner: -1, last: -1, steps: [], ply: 0, delta: [] };
+  return { st: G.style, b: M.b, turn: M.over ? -1 : M.turn, over: M.over, winner: M.winner, last: M.last, steps: M.steps, ply: M.ply, delta: G.players.map(p => (M.over ? p.delta || 0 : 0)) };
 }
 let S0 = null;
 // real pebbles: glossy stones scattered in each pit (deterministic, so they do not jump about between redraws)
@@ -5401,12 +5461,14 @@ function stones(n, seed, wide) {
   }
   return out.join('');
 }
-let prevB = null, animating = false, animTok = 0;
+let prevB = null, prevPly = 0, animating = false, animTok = 0;
 function draw(bd) {
-  const S = S0, g = S.V.g, b = bd || g.b, me = S.me === 1 ? 1 : 0, opp = 1 - me, can = S.turn && !animating ? legal(b, me) : [];
+  const S = S0, g = S.V.g, b = bd || g.b, me = S.me === 1 ? 1 : 0, opp = 1 - me, can = S.turn && !animating ? legal(b, me, g.st) : [];
+  const N = (b.length - 2) / 2, base = x => x * (N + 1), store = x => storeAt(x, N), row = [...Array(N).keys()];
   // mirrored layout: my store on the LEFT, my pits run right to left, so seeds travel right to left along my row
-  const top = [0, 1, 2, 3, 4, 5].map(p => `<div class="mc-p opp" data-i="${opp * 7 + p}">${stones(b[opp * 7 + p], opp * 7 + p)}<b>${b[opp * 7 + p]}</b></div>`).join('');
-  const bot = [5, 4, 3, 2, 1, 0].map(p => `<button type="button" class="mc-p${can.includes(p) ? ' ok' : ''}${!bd && g.last === me * 7 + p ? ' last' : ''}" data-i="${me * 7 + p}" data-p="${p}" ${can.includes(p) ? '' : 'disabled'} aria-label="Your pit ${p + 1}, ${b[me * 7 + p]} seeds">${stones(b[me * 7 + p], me * 7 + p)}<b>${b[me * 7 + p]}</b></button>`).join('');
+  const top = row.map(p => `<div class="mc-p opp" data-i="${base(opp) + p}">${stones(b[base(opp) + p], base(opp) + p)}<b>${b[base(opp) + p]}</b></div>`).join('');
+  const bot = row.slice().reverse().map(p => `<button type="button" class="mc-p${can.includes(p) ? ' ok' : ''}${!bd && g.last === base(me) + p ? ' last' : ''}" data-i="${base(me) + p}" data-p="${p}" ${can.includes(p) ? '' : 'disabled'} aria-label="Your pit ${p + 1}, ${b[base(me) + p]} seeds">${stones(b[base(me) + p], base(me) + p)}<b>${b[base(me) + p]}</b></button>`).join('');
+  $('mc').classList.toggle('seven', N === 7);
   $('mc').innerHTML = `<div class="mc-s me" data-i="${store(me)}" aria-label="Your store">${stones(b[store(me)], store(me), true)}<b>${b[store(me)]}</b></div><div class="mc-rows"><div class="mc-r">${top}</div><div class="mc-r">${bot}</div></div><div class="mc-s opp" data-i="${store(opp)}" aria-label="Opponent store">${stones(b[store(opp)], store(opp), true)}<b>${b[store(opp)]}</b></div>`;
 }
 function flyStone(from, to, ms) {
@@ -5419,34 +5481,35 @@ function flyStone(from, to, ms) {
   requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transitionDuration = ms + 'ms'; el.style.left = zr.left - mr.left + zr.width / 2 + 'px'; el.style.top = zr.top - mr.top + zr.height / 2 + 'px'; }));
   setTimeout(() => el.remove(), ms + 60);
 }
-async function animateSow(pb, last, tok) {
-  const s = (last / 7) | 0, skip = store(1 - s), b = pb.slice();
-  let seeds = b[last]; b[last] = 0; let i = last;
-  animating = true; draw(b); Snd.p('pop');
-  await delay(500);
-  while (seeds > 0 && tok === animTok) {
-    const from = i; i = (i + 1) % 14; if (i === skip) continue;
-    flyStone(from, i, 380); await delay(390);
+async function animateSow(pb, steps, tok) {
+  const b = pb.slice(), ms = stepMs(steps.length); let at = -1;
+  animating = true; draw(b);
+  await delay(400);
+  for (const k of steps) {
     if (tok !== animTok) return;
-    b[i]++; seeds--; draw(b); Snd.p('pebble');
-    await delay(130);
+    if (k < 0) { at = -k - 1; b[at] = 0; draw(b); Snd.p('pop'); await delay(ms); continue; }
+    flyStone(at, k, Math.round(ms * 0.75)); await delay(Math.round(ms * 0.75));
+    if (tok !== animTok) return;
+    b[k]++; at = k; draw(b); Snd.p('pebble');
+    await delay(ms - Math.round(ms * 0.75));
   }
   animating = false;
 }
 const ui = {
   mount(stage) {
-    prevB = null; animating = false; animTok++;
+    prevB = null; prevPly = 0; animating = false; animTok++;
     stage.innerHTML = `<section class="table c4wrap"><div class="bt-opps" id="mcSeats"></div><div class="mc" id="mc"></div><div class="banner" id="mcBanner" aria-live="polite"></div><p class="hint bt-hint" id="mcHint"></p></section>`;
     $('mc').onclick = e => { const b = e.target.closest('[data-p]'); if (b && S0.turn && !animating) S0.send({ t: 'sow', p: +b.dataset.p }); };
   },
   update(S) {
     const V = S.V, g = V.g; S0 = S;
-    const moved = prevB && g.last >= 0 && prevB.some((v, k) => v !== g.b[k]) && prevB[g.last] > 0;
-    const pb = prevB; prevB = g.b.slice();
-    $('mcSeats').innerHTML = plates(S, { turn: g.turn, delta: g.delta, dot: true, doing: 'Sowing…', extra: i => `Store ${g.b[store(i)]}` });
+    const moved = prevB && prevB.length === g.b.length && g.ply !== prevPly && g.steps.length && prevB[g.last] > 0;
+    const pb = prevB; prevB = g.b.slice(); prevPly = g.ply;
+    const N = (g.b.length - 2) / 2;
+    $('mcSeats').innerHTML = plates(S, { turn: g.turn, delta: g.delta, dot: true, doing: 'Sowing…', extra: i => `Store ${g.b[storeAt(i, N)]}` });
     if (moved && !animating) {
       const tok = ++animTok, fin = g.b.slice();
-      animateSow(pb, g.last, tok).then(() => { if (tok === animTok && S0) { animating = false; draw(); } });
+      animateSow(pb, g.steps, tok).then(() => { if (tok === animTok && S0) { animating = false; draw(); } });
     } else if (!animating) draw();
     $('mcBanner').innerHTML = g.over && V.summary.length ? `<span>${g.winner >= 0 ? S.text(V.summary.find(e => e.p === g.winner) || V.summary[0]) : 'A draw. Everyone keeps their chips.'}</span>` : '';
     $('mcHint').textContent = S.turn ? 'Your turn. Tap one of your pits (bottom row).' : '';
@@ -5455,15 +5518,20 @@ const ui = {
 };
 Club.register({
   id: 'mancala', cat: 'board', name: 'Mancala', tag: 'Sow seeds around the board and capture your opponent’s.', min: 2, max: 2, soloBots: 1, roundWord: 'Game', levels: true,
+  styles: [
+    { name: 'Kalah', note: '6 pits with 4 seeds. End in your store to go again; end in your own empty pit to capture.' },
+    { name: 'Congkak', note: 'The Malaysian game: 7 houses with 7 seeds. Land in a filled house and you pick it all up and keep going.' },
+    { name: 'Oware', note: 'The African game: no seeds go into stores. Capture by leaving 2 or 3 seeds in your opponent’s pits.' }],
   art: () => ['4', '4', '4'].map(c => `<div class="ltile">${c}</div>`).join(''),
   rules: `<p><b>Goal:</b> collect more seeds in your store (the big pit on your left) than your opponent.</p>
-    <ol><li>Each player has six pits, shown on their side, with four seeds in each. Yours are the bottom row.</li>
+    <ol><li>Pick a <b>style of play</b> before you start: Kalah, Congkak or Oware. The steps below are Kalah; the note under each style says what changes.</li>
+    <li>Each player has six pits, shown on their side, with four seeds in each. Yours are the bottom row.</li>
     <li>On your turn, tap one of your pits. Its seeds are picked up and dropped one by one into the next pits, going to the left along your row, into your store (on your left), then along your opponent’s row. You skip your opponent’s store.</li>
     <li>If your last seed lands in <b>your store</b>, you take another turn.</li>
     <li>If your last seed lands in an <b>empty pit on your side</b> and the pit opposite has seeds, you capture them and your last seed into your store.</li>
     <li>When one side has no seeds left, the other player puts their remaining seeds in their store. Most seeds wins.</li>
     <li>Each player puts in ${ANTE} chips and the winner takes both stakes. A draw returns the chips.</li></ol>`,
-  round, view, ui, _test: { sow, legal, botMove, finish },
+  round, view, ui, _test: { sow, legal, botMove, finish, fresh },
 });
 })();
 
@@ -5494,7 +5562,7 @@ function botMove(b) {
 }
 async function round(G, io) {
   const P = G.players, n = P.length;
-  const R = G.g48 = { boards: P.map(() => spawn(spawn(Array(16).fill(0)))), score: P.map(() => 0), moves: P.map(() => 0), done: P.map(() => false), turn: 0, over: false, winners: [], hit: -1 };
+  const R = G.g48 = { boards: P.map(() => spawn(spawn(Array(16).fill(0)))), score: P.map(() => 0), moves: P.map(() => 0), done: P.map(() => false), turn: G.first % n, over: false, winners: [], hit: -1 };
   io.render(); await io.sleep(400);
   while (!R.over) {
     const act = R.done.map((d, i) => (d ? -1 : i)).filter(i => i >= 0);
@@ -5591,7 +5659,7 @@ function e8draw(R) { if (!R.draw.length) { const keep = R.disc.pop(); R.draw = s
 function bestSuit(hand) { const n = [0, 0, 0, 0]; hand.forEach(c => { if (rank(c) !== 7) n[suit(c)]++; }); const m = Math.max(...n); return m > 0 ? n.indexOf(m) : rnd(4); }
 async function round8(G, io) {
   const P = G.players, n = P.length;
-  const R = G.e8 = { draw: deck52(), disc: [], hands: P.map(() => []), top: -1, suit: 0, turn: (G.round - 1) % n, over: false, winner: -1, winners: [], passes: 0 };
+  const R = G.e8 = { draw: deck52(), disc: [], hands: P.map(() => []), top: -1, suit: 0, turn: G.first % n, over: false, winner: -1, winners: [], passes: 0 };
   for (let i = 0; i < n; i++) { for (let k = 0; k < (n === 2 ? 7 : 5); k++) R.hands[i].push(R.draw.pop()); sortH(R.hands[i]); }
   for (;;) { const c = R.draw.pop(); if (rank(c) === 7) { R.draw.unshift(c); continue; } R.top = c; R.suit = suit(c); R.disc.push(c); break; }
   io.render(); await io.sleep(600);
@@ -5659,7 +5727,7 @@ Club.register({
 /* ======================= Go Fish ======================= */
 async function roundFish(G, io) {
   const P = G.players, n = P.length, deck = deck52();
-  const R = G.gf = { hands: P.map(() => []), books: P.map(() => []), turn: (G.round - 1) % n, over: false, winners: [], last: '' };
+  const R = G.gf = { hands: P.map(() => []), books: P.map(() => []), turn: G.first % n, over: false, winners: [], last: '' };
   for (let i = 0; i < n; i++) { for (let k = 0; k < (n > 3 ? 5 : 7); k++) R.hands[i].push(deck.pop()); sortH(R.hands[i]); }
   R.draw = deck;
   const books = i => { const h = R.hands[i]; for (let r = 0; r < 13; r++) if (h.filter(c => rank(c) === r).length === 4) { R.hands[i] = R.hands[i].filter(c => rank(c) !== r); R.books[i].push(r); io.ev(P[i], `makes a book of ${RN[r]}`, `make a book of ${RN[r]}`); } };
@@ -5735,7 +5803,7 @@ async function roundMaid(G, io) {
   const R = G.om = { hands: P.map(() => []), pairs: P.map(() => 0), turn: 0, target: -1, over: false, winners: [], last: '', loser: -1 };
   deck.forEach((c, k) => R.hands[k % n].push(c));
   for (let i = 0; i < n; i++) { const r = pairOff(R.hands[i]); R.hands[i] = shuffle(r.keep); R.pairs[i] += r.removed; }
-  R.turn = (G.round - 1) % n;
+  R.turn = G.first % n;
   const active = () => R.hands.map((h, i) => (h.length ? i : -1)).filter(i => i >= 0);
   const nextWith = i => { for (let k = 1; k <= n; k++) { const j = (i + k) % n; if (R.hands[j].length) return j; } return -1; };
   io.render(); await io.sleep(700);
@@ -5789,7 +5857,7 @@ Club.register({
 /* ======================= Cheat (I Doubt It) ======================= */
 async function roundCheat(G, io) {
   const P = G.players, n = P.length, deck = deck52();
-  const R = G.ch = { hands: P.map(() => []), pile: [], rank: 0, turn: (G.round - 1) % n, over: false, winner: -1, winners: [], play: null, reveal: null };
+  const R = G.ch = { hands: P.map(() => []), pile: [], rank: 0, turn: G.first % n, over: false, winner: -1, winners: [], play: null, reveal: null };
   deck.forEach((c, k) => R.hands[k % n].push(c)); R.hands.forEach(sortH);
   io.render(); await io.sleep(600);
   while (!R.over) {
@@ -5936,7 +6004,7 @@ function botMove(R, i) {
 async function round(G, io) {
   await Dict.load();
   const P = G.players, n = P.length;
-  const R = G.sc = { board: Array(N * N).fill(''), racks: P.map(() => []), score: P.map(() => 0), turn: (G.round - 1) % n, bag: newBag(), passes: 0, over: false, winners: [], last: null, first: true };
+  const R = G.sc = { board: Array(N * N).fill(''), racks: P.map(() => []), score: P.map(() => 0), turn: G.first % n, bag: newBag(), passes: 0, over: false, winners: [], last: null, first: true };
   for (let i = 0; i < n; i++) drawTiles(R, i);
   io.render(); await io.sleep(600);
   while (!R.over) {
@@ -6052,7 +6120,7 @@ function botMove(E, O, lv = 1) {
 }
 async function round(G, io) {
   const P = G.players;
-  const D = G.db = { E: Array(NE).fill(0), O: Array(B * B).fill(-1), turn: (G.round - 1) % 2, over: false, winner: -1, last: -1, score: [0, 0] };
+  const D = G.db = { E: Array(NE).fill(0), O: Array(B * B).fill(-1), turn: G.first % 2, over: false, winner: -1, last: -1, score: [0, 0] };
   io.render(); await io.sleep(400);
   while (!D.over) {
     const i = D.turn, p = P[i]; io.render();
@@ -6219,8 +6287,8 @@ const SQ = i => 'abcdefgh'[i & 7] + (8 - (i >> 3));
 async function round(G, io) {
   const Pl = G.players;
   const C = G.ch = Object.assign(start(), { over: false, winner: -1, last: null, why: '' });
-  C.turn = 0;                                   // white always moves first; seats alternate colours each game
-  C.white = (G.round - 1) % 2; C.keys[key(C)] = 1;
+  C.turn = 0;                                   // white always moves first; which seat is white is drawn each game
+  C.white = G.first % 2; C.keys[key(C)] = 1;
   const seatOf = col => (col === 0 ? C.white : 1 - C.white);   // colour -> seat
   io.render(); await io.sleep(400);
   while (!C.over) {
@@ -6403,7 +6471,7 @@ const ANTE = 20;
 async function round(G, io) {
   const P = G.players, n = P.length;
   const { sol, puz } = makePuzzle([36, 44, 52][G.level == null ? 1 : G.level]);
-  const Z = G.su = { g: puz.slice(), given: puz.map(v => v > 0), score: P.map(() => 0), turn: (G.round - 1) % n, over: false, winners: [], last: null };
+  const Z = G.su = { g: puz.slice(), given: puz.map(v => v > 0), score: P.map(() => 0), turn: G.first % n, over: false, winners: [], last: null };
   io.render(); await io.sleep(500);
   while (Z.g.some(v => !v)) {
     const i = Z.turn, p = P[i]; io.render();
@@ -6489,7 +6557,7 @@ const done = (G, w) => { settlePot(G, ANTE, w); potSummary(G); };
 const GOAL = 50;
 async function pigRound(G, io) {
   const P = G.players, n = P.length;
-  const Z = G.pg = { score: P.map(() => 0), turn: (G.round - 1) % n, tt: 0, die: 0, over: false, winner: -1, busted: false };
+  const Z = G.pg = { score: P.map(() => 0), turn: G.first % n, tt: 0, die: 0, over: false, winner: -1, busted: false };
   io.render(); await io.sleep(400);
   while (!Z.over) {
     const i = Z.turn, p = P[i]; Z.tt = 0; Z.busted = false; Z.die = 0;
@@ -6551,7 +6619,7 @@ function subsets(open, target) {
 }
 async function boxRound(G, io) {
   const P = G.players, n = P.length;
-  const Z = G.sb = { tiles: P.map(() => Array(9).fill(true)), turn: (G.round - 1) % n, dice: [], over: false, winners: [], finished: P.map(() => false), note: '' };
+  const Z = G.sb = { tiles: P.map(() => Array(9).fill(true)), turn: G.first % n, dice: [], over: false, winners: [], finished: P.map(() => false), note: '' };
   io.render(); await io.sleep(400);
   for (let k = 0; k < n; k++) {
     const i = (Z.turn + k) % n, p = P[i], t = Z.tiles[i]; Z.turn = i;
@@ -7005,7 +7073,7 @@ function dartBotAim(rem) {
 }
 async function dartRound(G, io) {
   const P = G.players, n = P.length, START = 101;
-  const D = G.dt = { rem: P.map(() => START), turn: (G.round - 1) % n, darts: [], prev: [], over: false, winner: -1, bust: false, turns: 0 };
+  const D = G.dt = { rem: P.map(() => START), turn: G.first % n, darts: [], prev: [], over: false, winner: -1, bust: false, turns: 0 };
   io.render(); await io.sleep(500);
   while (!D.over) {
     const i = D.turn, p = P[i]; let cur = D.rem[i], bust = false; D.darts = []; D.bust = false;
@@ -7185,8 +7253,8 @@ async function archRound(G, io) {
   const A = G.ar = { score: P.map(() => 0), shots: [], turn: -1, wind: { dx: 0, dy: 0 }, end: 0, arrow: 0, over: false, winners: [], last: null };
   io.render(); await io.sleep(500);
   for (let e = 1; e <= ENDS; e++) for (let k = 1; k <= PER_END; k++) {
-    for (let i = 0; i < n; i++) {
-      const p = P[i]; A.end = e; A.arrow = k; A.turn = i;
+    for (let j = 0; j < n; j++) {
+      const i = (G.first + j) % n, p = P[i]; A.end = e; A.arrow = k; A.turn = i;
       A.wind = { dx: +(clampN(gauss() * 0.09, 0.2)).toFixed(3), dy: +(clampN(gauss() * 0.05, 0.12)).toFixed(3) }; io.render();
       const a = await io.turn(p, { end: e, arrow: k, wind: A.wind }, { auto: { t: 'shoot', x: -A.wind.dx, y: -A.wind.dy },
         validate: x => (x && x.t === 'shoot' && okPt(x) ? { t: 'shoot', x: x.x, y: x.y } : null),
@@ -7402,7 +7470,7 @@ const nearest = (from, list) => { for (let d = 1; d <= 40; d++) { const q = (fro
 async function round(G, io) {
   const P = G.players, n = P.length;
   const T = G.mo = { pos: P.map(() => 0), cash: P.map(() => START), own: Array(40).fill(-1), hs: Array(40).fill(0), mort: Array(40).fill(0), jail: P.map(() => 0), out: P.map(() => false),
-    turn: (G.round - 1) % n, phase: 'roll', dice: [0, 0], rollN: 0, mv: { k: 0, i: -1, tp: false, back: false }, note: '', card: null, owe: 0, buy: -1, over: false, winner: -1, turns: 0, rd: 1 };
+    turn: G.first % n, phase: 'roll', dice: [0, 0], rollN: 0, mv: { k: 0, i: -1, tp: false, back: false }, note: '', card: null, owe: 0, buy: -1, over: false, winner: -1, turns: 0, rd: 1 };
   const alive = () => P.map((_, i) => i).filter(i => !T.out[i]);
   const say = (i, a, b) => io.ev(P[i], a, b || a);
   const move = (i, to, o) => { o = o || {}; const from = T.pos[i]; T.pos[i] = to; T.mv = { k: T.mv.k + 1, i, tp: !!o.tp, back: !!o.back }; return from; };
@@ -7747,7 +7815,7 @@ function run(cv, make, lv, onEnd) {
 function register(def) {
   async function round(G, io) {
     const P = G.players, n = P.length, lv = G.level == null ? 1 : G.level;
-    const A = G.ar = { sc: P.map(() => null), turn: (G.round - 1) % n, order: 0, over: false, winner: -1, lv };
+    const A = G.ar = { sc: P.map(() => null), turn: G.first % n, order: 0, over: false, winner: -1, lv };
     io.render(); await io.sleep(400);
     for (let k = 0; k < n; k++) {
       const i = (A.turn + k) % n; A.turn = i; io.render();
@@ -8004,6 +8072,7 @@ register({ id: 'seabattle', name: 'Sea Battle', icon: '🚢', tag: 'Sink the ene
   make(lv) {
     const N = 8, CS = 30, SHIPS = [4, 3, 3, 2, 2], g = { score: 0, over: false, turn: 0, wait: 0, shots: 0, fx: [], t: 0, msg: 'Fleet sunk' };
     const mkBoard = () => { const b = { s: Array(N * N).fill(-1), shot: Array(N * N).fill(0), ships: [] }; SHIPS.forEach((len, si) => { for (let tries = 0; tries < 200; tries++) { const h = Math.random() < 0.5, x = Math.floor(R(0, N - (h ? len : 0))), y = Math.floor(R(0, N - (h ? 0 : len))), cs = []; for (let k = 0; k < len; k++) cs.push((y + (h ? 0 : k)) * N + x + (h ? k : 0)); if (cs.every(i => b.s[i] < 0)) { cs.forEach(i => { b.s[i] = si; }); b.ships.push(cs); break; } } }); return b; };
+    if (Math.random() < 0.5) { g.turn = 1; g.wait = 1.4; }
     const E = mkBoard(), Y = mkBoard(); const OXE = 45, OYE = 40, OYY = 300;
     const sunk = (b, si) => b.ships[si].every(i => b.shot[i]); const allSunk = b => b.ships.every((_, si) => sunk(b, si));
     const aiQueue = []; const aiPick = () => { const free = i => !Y.shot[i]; let cand = []; for (let i = 0; i < N * N; i++) if (Y.shot[i] === 2 && !sunk(Y, Y.s[i])) { const x = i % N, y = Math.floor(i / N); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const nx = x + dx, ny = y + dy; if (nx >= 0 && nx < N && ny >= 0 && ny < N && free(ny * N + nx)) cand.push(ny * N + nx); }); }
@@ -8305,7 +8374,7 @@ register({ id: 'pong', name: 'Table Tennis', icon: '🏓', tag: 'Beat the comput
   make(lv) {
     const g = { score: 0, over: false, me: 0, cpu: 0, px: W / 2, ax: W / 2, k: { l: 0, r: 0 }, b: null, srv: 1, wait: 1, t: 0, msg: 'Game over' }, PW = LV(lv, 84, 72, 62), AS = LV(lv, 140, 205, 275), base = LV(lv, 230, 270, 320);
     const serve = dir => { g.b = { x: W / 2, y: H / 2 + 10, vx: R(-110, 110), vy: dir * base, sp: base }; g.wait = 0.9; };
-    serve(1);
+    serve(Math.random() < 0.5 ? 1 : -1);
     g.update = dt => {
       g.t += dt; g.px = clamp(g.px + (g.k.r - g.k.l) * 340 * dt, PW / 2, W - PW / 2); const b = g.b;
       const tx = b.vy < 0 ? b.x + R(-1, 1) * 0 : W / 2; g.ax += clamp(tx - g.ax, -AS * dt, AS * dt); g.ax = clamp(g.ax, PW / 2, W - PW / 2);
@@ -9198,7 +9267,7 @@ register({ id: 'solitaire', cat: 'card', name: 'Solitaire', icon: '🃏', tag: '
 // ============ Dominoes ============
 register({ id: 'dominoes', cat: 'board', name: 'Dominoes', icon: '🁣', tag: 'Match the ends and empty your hand first.', goal: 'play all your tiles before the computer does.', how: 'Tap one of your tiles at the bottom to play it. A tile can be played when one of its halves matches a number at either end of the line. If both ends fit, pick Left or Right. No tile that fits? Tap the boneyard to draw. The first to run out wins. If nobody can move, the lower total of dots wins.', par: 130,
   make(lv) {
-    const g = { score: 0, over: false, msg: 'Game over' }; const all = []; for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) all.push([a, b]); const pile = shuf(all); const mine = pile.splice(0, 7), opp = pile.splice(0, 7); let chain = [], turn = 'me', sel = -1, think = 0, note = '', blocked = 0, t = 0;
+    const g = { score: 0, over: false, msg: 'Game over' }; const all = []; for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) all.push([a, b]); const pile = shuf(all); const mine = pile.splice(0, 7), opp = pile.splice(0, 7); let chain = [], turn = Math.random() < 0.5 ? 'me' : 'opp', sel = -1, think = turn === 'me' ? 0 : 1.4, note = turn === 'me' ? 'You start' : 'Computer starts', blocked = 0, t = 0;
     const ends = () => (chain.length ? [chain[0][0], chain[chain.length - 1][1]] : null);
     const fits = (tile, side) => { const e = ends(); if (!e) return true; return side === 'L' ? (tile[0] === e[0] || tile[1] === e[0]) : (tile[0] === e[1] || tile[1] === e[1]); };
     const place = (hand, i, side) => { const tile = hand.splice(i, 1)[0].slice(); if (!chain.length) chain.push(tile); else if (side === 'L') { if (tile[1] !== chain[0][0]) tile.reverse(); chain.unshift(tile); } else { if (tile[0] !== chain[chain.length - 1][1]) tile.reverse(); chain.push(tile); } blocked = 0; sfx('clack'); };
@@ -9474,7 +9543,7 @@ register({ id: 'backgammon', cat: 'board', name: 'Backgammon', icon: '🎲', tag
       txt(c, note, 190, 462, 13, '#ffe27a', 'center'); txt(c, 'Off: you ' + S.off[0] + ' · computer ' + S.off[1], 10, 52, 11, '#cfe8d8');
       hud(c, turn === 0 ? 'Your move' : 'Computer…', 'Pips ' + BG.pips(S, 0) + ' v ' + BG.pips(S, 1));
     };
-    startTurn(0); phase = 'rolling';
+    startTurn(Math.random() < 0.5 ? 0 : 1);
     return g;
   } });
 
@@ -9546,10 +9615,10 @@ const MM = (() => {
   return { adj, mills, gen, apply, choose, inMill, tot, XY };
 })();
 
-register({ id: 'morris', cat: 'board', name: "Nine Men's Morris", icon: '⭕', tag: 'Make mills and capture your rival’s pieces.', goal: 'leave the computer with only two pieces, or with no legal move.', how: 'Each side has 9 pieces. First take turns putting them on the points of the board. Lining up three in a row (a mill) lets you remove one of the computer’s pieces, tap the one to take. After all are placed, slide a piece along a line to a neighbouring empty point. When you are down to three pieces you can fly to any empty point. You are the light pieces and move first.', par: 150,
+register({ id: 'morris', cat: 'board', name: "Nine Men's Morris", icon: '⭕', tag: 'Make mills and capture your rival’s pieces.', goal: 'leave the computer with only two pieces, or with no legal move.', how: 'Each side has 9 pieces. First take turns putting them on the points of the board. Lining up three in a row (a mill) lets you remove one of the computer’s pieces, tap the one to take. After all are placed, slide a piece along a line to a neighbouring empty point. When you are down to three pieces you can fly to any empty point. You are the light pieces. Who starts is drawn at random.', par: 150,
   make(lv) {
     const g = { score: 0, over: false, msg: 'Game over' };
-    let S = { p: new Array(24).fill(0), hand: [0, 9, 9], n: [0, 0, 0] }, turn = 1, mode = 'go', sel = -1, wait = 0, note = 'Place a piece', t = 0, pendMove = null, last = -1;
+    let S = { p: new Array(24).fill(0), hand: [0, 9, 9], n: [0, 0, 0] }, turn = Math.random() < 0.5 ? 1 : 2, mode = 'go', sel = -1, wait = turn === 2 ? 1.2 : 0, note = turn === 1 ? 'You start. Place a piece' : 'Computer starts', t = 0, pendMove = null, last = -1;
     const finish = who => { g.over = true; if (who === 1) { g.win = true; g.msg = 'You win!'; g.score = 100 + 12 * MM.tot(S, 1) + (9 - MM.tot(S, 2)) * 2; } else if (who === 2) { g.msg = 'Computer wins'; g.score = 15 + 6 * (9 - MM.tot(S, 2)); } else { const a = MM.tot(S, 1), b = MM.tot(S, 2); if (a > b) { g.win = true; g.msg = 'You win on pieces'; g.score = 80 + 8 * (a - b); } else { g.msg = a === b ? 'A draw' : 'Computer wins on pieces'; g.score = a === b ? 60 : 20; } } };
     const myMoves = () => MM.gen(S, 1);
     const endMine = () => { if (MM.tot(S, 2) < 3) return finish(1); turn = 2; wait = 0.8; note = 'Computer thinking'; sel = -1; mode = 'go'; };
@@ -9714,7 +9783,7 @@ Club.register({
 const CR_KINDS = ['pass', 'dont', 'field'], CR_NAME = { pass: 'Pass line', dont: "Don't pass", field: 'Field' };
 const blankCr = P => P.map(() => ({ bet: null, res: '', delta: 0 }));
 async function crapsRound(G, io) {
-  const P = G.players, n = P.length, sh = (G.round - 1) % n;
+  const P = G.players, n = P.length, sh = G.first % n;
   const C = G.cr = { ps: blankCr(P), turn: -1, shooter: sh, dice: [], point: 0, phase: 'bet', hist: [] };
   io.render(); await io.sleep(300);
   for (let i = 0; i < n; i++) {
@@ -10298,8 +10367,8 @@ async function round(G, io) {
     M.ps.forEach(s => { s.pos = { x: H.tee.x, y: H.tee.y }; s.st = 0; s.sunk = false; });
     io.line(`Hole ${h + 1}, par ${H.par}.`); io.render(); await io.sleep(700);
     while (M.ps.some(s => !s.sunk && s.st < MAXS)) {
-      for (let i = 0; i < n; i++) {
-        const s = M.ps[i], p = P[i]; if (s.sunk || s.st >= MAXS) continue;
+      for (let j = 0; j < n; j++) {
+        const i = (G.first + j) % n, s = M.ps[i], p = P[i]; if (s.sunk || s.st >= MAXS) continue;
         M.turn = i; io.render();
         const a = await io.turn(p, { hole: h, stroke: s.st + 1 }, { auto: (() => { const t = target(s.pos, Math.atan2(H.hole.y - s.pos.y, H.hole.x - s.pos.x), 0.5); return { t: 'shot', x: t.x, y: t.y }; })(),
           validate: x => (x && x.t === 'shot' && typeof x.x === 'number' && typeof x.y === 'number' && x.x > -300 && x.x < 400 && x.y > -300 && x.y < 400 ? { t: 'shot', x: x.x, y: x.y } : null),
@@ -10645,8 +10714,8 @@ const CUE = (() => {
   }
 
   async function poolRound(G, io) {
-    const P = G.players, n = 2; const M = G.pl = { balls: rack(), groups: [null, null], turn: 0, over: false, winner: -1, inHand: false, shot: null, seq: 0, msg: 'Break!', shooter: 0, breaking: true };
-    io.line('Rack them up. Player 1 breaks.'); io.render(); await io.sleep(600);
+    const P = G.players, n = 2; const M = G.pl = { balls: rack(), groups: [null, null], turn: G.first % 2, over: false, winner: -1, inHand: false, shot: null, seq: 0, msg: 'Break!', shooter: 0, breaking: true };
+    io.line(`Rack them up. Player ${M.turn + 1} breaks.`); io.render(); await io.sleep(600);
     let guard = 0;
     while (!M.over && guard++ < 80) {
       const i = M.turn, p = P[i]; M.shooter = i; io.render();
@@ -10735,7 +10804,7 @@ const CUE = (() => {
   function carromScore(C, mine) { return C.filter(c => !c.alive && c.t === mine).length; }
 
   async function carromRound(G, io) {
-    const P = G.players, M = G.cr = { coins: carromSet(), turn: 0, over: false, winner: -1, shot: null, seq: 0, msg: 'White starts.', qHold: -1, qOwner: [0, 0], turns: 0 };
+    const P = G.players, M = G.cr = { coins: carromSet(), turn: G.first % 2, over: false, winner: -1, shot: null, seq: 0, msg: G.first % 2 ? 'Black starts.' : 'White starts.', qHold: -1, qOwner: [0, 0], turns: 0 };
     io.line('Coins set. Player 1 plays white, player 2 plays black.'); io.render(); await io.sleep(600);
     while (!M.over && M.turns < 60) {
       const i = M.turn, p = P[i], mine = i === 0 ? 'w' : 'b'; M.turns++; io.render();
@@ -11146,7 +11215,7 @@ function botMove(L, i, d, ks, lv) {
 }
 async function round(G, io) {
   const P = G.players, n = P.length;
-  const L = G.lu = { tok: P.map(() => [-1, -1, -1, -1]), turn: (G.round - 1) % n, die: 0, can: [], over: false, winner: -1, note: '', moves: 0, sixes: 0, rolls: 0 };
+  const L = G.lu = { tok: P.map(() => Array(G.style === 1 ? 2 : 4).fill(-1)), turn: G.first % n, die: 0, can: [], over: false, winner: -1, note: '', moves: 0, sixes: 0, rolls: 0 };
   io.render(); await io.sleep(400);
   while (!L.over) {
     const i = L.turn, p = P[i];
@@ -11180,7 +11249,7 @@ async function round(G, io) {
 }
 function view(G) {
   const L = G.lu;
-  if (!L || L.tok.length !== G.players.length) return { tok: G.players.map(() => [-1, -1, -1, -1]), turn: -1, die: 0, can: [], rolls: 0, note: '', over: false, delta: [] };
+  if (!L || L.tok.length !== G.players.length) return { tok: G.players.map(() => Array(G.style === 1 ? 2 : 4).fill(-1)), turn: -1, die: 0, can: [], rolls: 0, note: '', over: false, delta: [] };
   return { tok: L.tok, turn: L.over ? -1 : L.turn, die: L.die, can: L.can, rolls: L.rolls, note: L.note, over: L.over, winner: L.winner, delta: G.players.map(p => (L.over ? p.delta || 0 : 0)) };
 }
 const star = (x, y) => `<text x="${x + 0.5}" y="${y + 0.78}" font-size=".8" text-anchor="middle" fill="rgba(40,30,10,.55)">★</text>`;
@@ -11211,7 +11280,7 @@ const ui = {
   update(S) {
     S0 = S;
     const V = S.V, g = V.g, n = V.seats.length;
-    $('luSeats').innerHTML = plates(S, { turn: g.turn, delta: g.delta, doing: 'Playing…', extra: i => `${CNAME[colourOf(i, n)]} · ${g.tok[i].filter(p => p === 56).length}/4 home` });
+    $('luSeats').innerHTML = plates(S, { turn: g.turn, delta: g.delta, doing: 'Playing…', extra: i => `${CNAME[colourOf(i, n)]} · ${g.tok[i].filter(p => p === 56).length}/${g.tok[i].length} home` });
     const used = {};
     let s = '';
     g.tok.forEach((ts, i) => ts.forEach((p, k) => {
@@ -11232,6 +11301,9 @@ const ui = {
 };
 Club.register({
   id: 'ludo', cat: 'board', name: 'Ludo', tag: 'Race four tokens home. Roll a six to come out, capture your rivals.', min: 2, max: 4, soloBots: 3, roundWord: 'Game', levels: true,
+  styles: [
+    { name: 'Classic', note: 'Four tokens each.' },
+    { name: 'Quick game', note: 'Two tokens each, for a much shorter game.' }],
   art: () => ['p0', 'p1', 'p2'].map(c => `<div class="disc ${c}"></div>`).join(''),
   rules: `<p><b>Goal:</b> be the first to bring all four tokens to the centre.</p>
     <ol><li>Press <b>Roll the dice</b> on your turn. You need a <b>six</b> to bring a token out of your yard.</li>
@@ -11344,7 +11416,7 @@ function bestDiscard(hand, banned) {
 }
 async function round(G, io) {
   const P = G.players, n = P.length, deck = shuffle([...Array(52).keys()]);
-  const R = G.rm = { draw: deck, disc: [], hands: P.map(() => []), turn: (G.round - 1) % n, stage: 'draw', over: false, winner: -1, taken: -1, turns: 0 };
+  const R = G.rm = { draw: deck, disc: [], hands: P.map(() => []), turn: G.first % n, stage: 'draw', over: false, winner: -1, taken: -1, turns: 0 };
   for (let i = 0; i < n; i++) for (let k = 0; k < HAND; k++) R.hands[i].push(R.draw.pop());
   R.disc.push(R.draw.pop());
   io.render(); await io.sleep(500);
@@ -11468,7 +11540,7 @@ async function round(G, io) {
   const D = G.dr = { drawer: 0, phase: 'draw', word: '', strokes: [], opts: [], pts: P.map(() => 0), picks: {}, over: false, answer: '', turn: -1, num: 0 };
   const used = new Set(), drawable = Object.keys(ART_LINES);
   for (let k = 0; k < n; k++) {
-    const i = (G.round - 1 + k) % n, p = P[i], bot = !p.human || G.demo;
+    const i = (G.first + k) % n, p = P[i], bot = !p.human || G.demo;
     const pool = (bot ? drawable : POOL).filter(w => !used.has(w));
     D.word = pool[rnd(pool.length)]; used.add(D.word);
     Object.assign(D, { drawer: i, phase: 'draw', strokes: [], opts: [], picks: {}, answer: '', turn: i, num: D.num + 1 });
@@ -11789,9 +11861,9 @@ const paint = () => { if (cur) renderRoom(); else renderHome(); };
 function makeGame(o) {
   const D = Club.games[o.game];
   const G = { id: o.id, name: o.name, game: o.game, hostId: o.hostId, mode: '', max: o.max || D.max, minP: o.min || D.min, status: o.status, players: [],
-    round: 0, done: false, summary: [], log: [], seq: Date.now(), prompt: null, waitHuman: false, pendingHuman: null,
+    round: 0, first: 0, done: false, summary: [], log: [], seq: Date.now(), prompt: null, waitHuman: false, pendingHuman: null,
     dl: 0, nextAt: 0, fast: false, closed: false, joinSet: new Set(), startResolve: null, nextResolve: null,
-    privKey: {}, privQ: {}, nicks: {}, inv: o.inv || [], level: o.level == null ? 1 : o.level };
+    privKey: {}, privQ: {}, nicks: {}, inv: o.inv || [], level: o.level == null ? 1 : o.level, style: o.style || 0 };
   G.nicks[o.hostId] = myNick;
   G.players.push(mkPlayer({ uid: o.hostId, human: true }));
   for (let i = 0; i < (o.bots || 0); i++) { const b = mkBot(G); if (b) G.players.push(b); }
@@ -11807,7 +11879,7 @@ function buildView(G) {
     seats: G.players.map(p => ({ u: p.human ? p.uid : null, nm: p.human ? (G.nicks[p.uid] || '') : '', w: p.wins || 0, n: p.human ? '' : p.name, st: p.human ? '' : p.style, stack: p.stack })),
     g: G.players.length ? gameOf(G).view(G) : {},
     prompt: G.prompt, dl: G.dl, dlMs: G.dlMs || 0, wait: G.waitHuman, done: G.done, summary: G.summary,
-    log: G.log.slice(-40), updated: Date.now(), nextAt: G.nextAt,
+    log: G.log.slice(-40), updated: Date.now(), nextAt: G.nextAt, sty: G.style,
     start: G.players.map(p => (hold ? p.stack : p.startStack)),
   };
 }
@@ -11928,7 +12000,7 @@ async function hostLoop(G) {
       const kicked = syncSeats(G);
       if (cur && cur.ref) for (const u of kicked) DB.doc(`tables/${G.id}/join/${u}`).delete().catch(() => {});
       if (G.players.length < G.minP) { G.status = 'waiting'; continue; }
-      G.round++; G.done = false; G.summary = []; G.log = []; G.prompt = null; G.fast = false;
+      G.round++; G.first = rnd(G.players.length); G.done = false; G.summary = []; G.log = []; G.prompt = null; G.fast = false;
       for (const p of G.players) {
         if (p.stack <= 0) { p.stack = START; io.ev(p, `takes a fresh stack of ${fmt(START)}`, `take a fresh stack of ${fmt(START)}`); }
         else if (!p.human && p.stack > START * 5) p.stack = START;
@@ -11977,7 +12049,7 @@ function goHome() {
 function startSolo(gid, count) {
   const D = Club.games[gid];
   const n = Math.max(D.min, Math.min(D.max, count || D.soloBots + 1));
-  const G = makeGame({ id: 'solo', name: D.name, game: gid, hostId: myUid, bots: n - 1, status: 'playing', level: gpLevel });
+  const G = makeGame({ id: 'solo', name: D.name, game: gid, hostId: myUid, bots: n - 1, status: 'playing', level: gpLevel, style: gpStyle[gid] });
   G.mode = 'solo'; G.joinOk();
   const sv = (store.load()[gid]) || {};
   if (sv.stack > 0) G.players[0].stack = sv.stack;
@@ -11992,7 +12064,7 @@ async function createTable(gid, opt) {
   const gm = Club.games[gid];
   const want = Math.max(1, Math.min(99, Math.floor(+$('hCount').value) || gm.max));
   const mx = opt.max || Math.min(want, gm.max), mn = Math.min(mx, opt.min || gm.min);
-  const G = makeGame({ id, name, game: gid, hostId: myUid, bots: 0, status: 'waiting', min: mn, max: mx, inv: opt.inv || [], level: gpLevel });
+  const G = makeGame({ id, name, game: gid, hostId: myUid, bots: 0, status: 'waiting', min: mn, max: mx, inv: opt.inv || [], level: gpLevel, style: gpStyle[gid] });
   G.mode = 'host';
   const ref = DB.doc('tables/' + id);
   $('createBtn').disabled = true;
@@ -12007,7 +12079,7 @@ async function resumeTable(id) {
   let V;
   try { const s = await DB.doc('tables/' + id).get(); if (!s.exists) return; V = s.data(); } catch { return; }
   if (!Club.games[V.game]) return;
-  const G = makeGame({ id, name: V.name, game: V.game, hostId: V.hostId, bots: 0, status: V.status === 'waiting' ? 'waiting' : 'playing', min: V.min, max: V.max, inv: V.inv || [], level: V.lv });
+  const G = makeGame({ id, name: V.name, game: V.game, hostId: V.hostId, bots: 0, status: V.status === 'waiting' ? 'waiting' : 'playing', min: V.min, max: V.max, inv: V.inv || [], level: V.lv, style: V.sty });
   G.mode = 'host';
   G.players = V.seats.map((s, i) => {
     const p = s.u ? mkPlayer({ uid: s.u, human: true }) : (mkBot(G, s.n) || mkPlayer({ name: s.n, style: s.st }));
@@ -12093,6 +12165,7 @@ const CATS = [['card', 'Card games'], ['board', 'Board games'], ['mind', 'Mind g
 function inCatEarly(id, c) { const D = Club.games[id]; return D.cat === c || (D.cats || []).includes(c); }
 const inCat = inCatEarly;
 let gpMode = 'solo', frN = 0, soloC = -1, gpLevel = 1;
+const gpStyle = {};                       // chosen rule style per game
 const LEVELS = ['Easy', 'Medium', 'Hard'];
 const lc = t => cleanNick(t).toLowerCase();
 const getFriends = () => { const f = store.load().friends; return Array.isArray(f) ? f.map(cleanNick).filter(x => x.length >= 2).slice(0, 40) : []; };
@@ -12155,6 +12228,8 @@ function renderHome() {
       $('hLimit').textContent = `Reminder: ${D.name} is played by ${D.min === D.max ? D.min : D.min + ' to ' + D.max} players.`;
     }
     $('lvlRow').hidden = !D.levels; $('lvlChips').innerHTML = chipsHTML([0, 1, 2], gpLevel, v => LEVELS[v]);
+    $('styRow').hidden = !D.styles;
+    if (D.styles) { const sy = gpStyle[selGame] || 0; $('styChips').innerHTML = chipsHTML(D.styles.map((_, i) => i), sy, i => D.styles[i].name); $('styNote').textContent = D.styles[sy].note; }
     $('gpCover').outerHTML = coverHTML(selGame).replace('class="cover"', 'class="cover big" id="gpCover" aria-hidden="true"');
     $('gpName').textContent = D.name; $('gpTag').textContent = D.tag; $('gpPl').textContent = playersTxt(D); $('gpRules').innerHTML = D.rules;
     document.querySelectorAll('#modes .mode').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === gpMode));
@@ -12201,7 +12276,7 @@ function renderRoom() {
   if (!c || $('room').hidden) return;
   const V = c.V, D = Club.games[c.game];
   $('roomName').textContent = c.mode === 'solo' ? D.name : V ? V.name : 'Table';
-  $('roomSub').textContent = c.mode === 'solo' ? (c.demo ? 'demo' : 'vs computer' + (D.levels ? ' · ' + LEVELS[c.G && c.G.level != null ? c.G.level : 1] : '')) : V ? D.name + ' · Host: ' + (V.hostId === c.uid ? 'you' : hostName(V)) : D.name;
+  $('roomSub').textContent = c.mode === 'solo' ? (c.demo ? 'demo' : 'vs computer' + (D.styles && c.G ? ' · ' + D.styles[c.G.style].name : '') + (D.levels ? ' · ' + LEVELS[c.G && c.G.level != null ? c.G.level : 1] : '')) : V ? D.name + (D.styles ? ' · ' + D.styles[V.sty || 0].name : '') + ' · Host: ' + (V.hostId === c.uid ? 'you' : hostName(V)) : D.name;
   const warn = [];
   if (c.gone) warn.push('This table has closed.');
   else if (c.err) warn.push('Lost the connection to the table. Trying again.');
@@ -12321,6 +12396,7 @@ $('startBtn').onclick = () => {
 $('soloBtn').onclick = () => { if (selGame) startSolo(selGame, +$('soloN').value); };
 $('backBtn').onclick = () => selectGame(null);
 $('modes').onclick = e => { const b = e.target.closest('[data-mode]'); if (b) { gpMode = b.dataset.mode; renderHome(); } };
+$('styChips').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { gpStyle[selGame] = +b.dataset.v; renderHome(); } };
 $('lvlChips').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { gpLevel = +b.dataset.v; renderHome(); } };
 $('soloChips').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { soloC = +b.dataset.v; renderHome(); } };
 $('frList').onclick = e => {

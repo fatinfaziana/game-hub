@@ -56,8 +56,8 @@ async function round(G, io) {
     const order = shuffle(opts.map((_, i) => i)), shown = order.map(i => opts[i]), right = order.indexOf(c);
     Z.qi = k; Z.q = q; Z.opts = shown; Z.answered = P.map(() => false); Z.reveal = null; Z.n = k + 1; Z.picks = P.map(() => -1);
     io.render(); await io.sleep(700);
-    for (let i = 0; i < n; i++) {
-      Z.turn = i; io.render();
+    for (let j = 0; j < n; j++) {
+      const i = (G.first + j) % n; Z.turn = i; io.render();
       const a = await io.turn(P[i], { q: k + 1 }, { auto: { t: 'ans', i: 0 },
         validate: x => (x && x.t === 'ans' && Number.isInteger(x.i) && x.i >= 0 && x.i < 4 ? { t: 'ans', i: x.i } : null),
         bot: () => ({ t: 'ans', i: Math.random() < [0.4, 0.62, 0.88][G.level == null ? 1 : G.level] ? right : rnd(4) }), think: 1100 + Math.random() * 900 });

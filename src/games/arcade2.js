@@ -40,6 +40,7 @@ register({ id: 'seabattle', name: 'Sea Battle', icon: '🚢', tag: 'Sink the ene
   make(lv) {
     const N = 8, CS = 30, SHIPS = [4, 3, 3, 2, 2], g = { score: 0, over: false, turn: 0, wait: 0, shots: 0, fx: [], t: 0, msg: 'Fleet sunk' };
     const mkBoard = () => { const b = { s: Array(N * N).fill(-1), shot: Array(N * N).fill(0), ships: [] }; SHIPS.forEach((len, si) => { for (let tries = 0; tries < 200; tries++) { const h = Math.random() < 0.5, x = Math.floor(R(0, N - (h ? len : 0))), y = Math.floor(R(0, N - (h ? 0 : len))), cs = []; for (let k = 0; k < len; k++) cs.push((y + (h ? 0 : k)) * N + x + (h ? k : 0)); if (cs.every(i => b.s[i] < 0)) { cs.forEach(i => { b.s[i] = si; }); b.ships.push(cs); break; } } }); return b; };
+    if (Math.random() < 0.5) { g.turn = 1; g.wait = 1.4; }
     const E = mkBoard(), Y = mkBoard(); const OXE = 45, OYE = 40, OYY = 300;
     const sunk = (b, si) => b.ships[si].every(i => b.shot[i]); const allSunk = b => b.ships.every((_, si) => sunk(b, si));
     const aiQueue = []; const aiPick = () => { const free = i => !Y.shot[i]; let cand = []; for (let i = 0; i < N * N; i++) if (Y.shot[i] === 2 && !sunk(Y, Y.s[i])) { const x = i % N, y = Math.floor(i / N); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => { const nx = x + dx, ny = y + dy; if (nx >= 0 && nx < N && ny >= 0 && ny < N && free(ny * N + nx)) cand.push(ny * N + nx); }); }

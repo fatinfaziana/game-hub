@@ -107,8 +107,8 @@ const SQ = i => 'abcdefgh'[i & 7] + (8 - (i >> 3));
 async function round(G, io) {
   const Pl = G.players;
   const C = G.ch = Object.assign(start(), { over: false, winner: -1, last: null, why: '' });
-  C.turn = 0;                                   // white always moves first; seats alternate colours each game
-  C.white = (G.round - 1) % 2; C.keys[key(C)] = 1;
+  C.turn = 0;                                   // white always moves first; which seat is white is drawn each game
+  C.white = G.first % 2; C.keys[key(C)] = 1;
   const seatOf = col => (col === 0 ? C.white : 1 - C.white);   // colour -> seat
   io.render(); await io.sleep(400);
   while (!C.over) {

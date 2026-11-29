@@ -86,7 +86,7 @@ Club.register({
 const CR_KINDS = ['pass', 'dont', 'field'], CR_NAME = { pass: 'Pass line', dont: "Don't pass", field: 'Field' };
 const blankCr = P => P.map(() => ({ bet: null, res: '', delta: 0 }));
 async function crapsRound(G, io) {
-  const P = G.players, n = P.length, sh = (G.round - 1) % n;
+  const P = G.players, n = P.length, sh = G.first % n;
   const C = G.cr = { ps: blankCr(P), turn: -1, shooter: sh, dice: [], point: 0, phase: 'bet', hist: [] };
   io.render(); await io.sleep(300);
   for (let i = 0; i < n; i++) {

@@ -38,7 +38,7 @@ function botMove(L, i, d, ks, lv) {
 }
 async function round(G, io) {
   const P = G.players, n = P.length;
-  const L = G.lu = { tok: P.map(() => [-1, -1, -1, -1]), turn: (G.round - 1) % n, die: 0, can: [], over: false, winner: -1, note: '', moves: 0, sixes: 0, rolls: 0 };
+  const L = G.lu = { tok: P.map(() => Array(G.style === 1 ? 2 : 4).fill(-1)), turn: G.first % n, die: 0, can: [], over: false, winner: -1, note: '', moves: 0, sixes: 0, rolls: 0 };
   io.render(); await io.sleep(400);
   while (!L.over) {
     const i = L.turn, p = P[i];
@@ -72,7 +72,7 @@ async function round(G, io) {
 }
 function view(G) {
   const L = G.lu;
-  if (!L || L.tok.length !== G.players.length) return { tok: G.players.map(() => [-1, -1, -1, -1]), turn: -1, die: 0, can: [], rolls: 0, note: '', over: false, delta: [] };
+  if (!L || L.tok.length !== G.players.length) return { tok: G.players.map(() => Array(G.style === 1 ? 2 : 4).fill(-1)), turn: -1, die: 0, can: [], rolls: 0, note: '', over: false, delta: [] };
   return { tok: L.tok, turn: L.over ? -1 : L.turn, die: L.die, can: L.can, rolls: L.rolls, note: L.note, over: L.over, winner: L.winner, delta: G.players.map(p => (L.over ? p.delta || 0 : 0)) };
 }
 const star = (x, y) => `<text x="${x + 0.5}" y="${y + 0.78}" font-size=".8" text-anchor="middle" fill="rgba(40,30,10,.55)">★</text>`;
@@ -103,7 +103,7 @@ const ui = {
   update(S) {
     S0 = S;
     const V = S.V, g = V.g, n = V.seats.length;
-    $('luSeats').innerHTML = plates(S, { turn: g.turn, delta: g.delta, doing: 'Playing…', extra: i => `${CNAME[colourOf(i, n)]} · ${g.tok[i].filter(p => p === 56).length}/4 home` });
+    $('luSeats').innerHTML = plates(S, { turn: g.turn, delta: g.delta, doing: 'Playing…', extra: i => `${CNAME[colourOf(i, n)]} · ${g.tok[i].filter(p => p === 56).length}/${g.tok[i].length} home` });
     const used = {};
     let s = '';
     g.tok.forEach((ts, i) => ts.forEach((p, k) => {
@@ -124,6 +124,9 @@ const ui = {
 };
 Club.register({
   id: 'ludo', cat: 'board', name: 'Ludo', tag: 'Race four tokens home. Roll a six to come out, capture your rivals.', min: 2, max: 4, soloBots: 3, roundWord: 'Game', levels: true,
+  styles: [
+    { name: 'Classic', note: 'Four tokens each.' },
+    { name: 'Quick game', note: 'Two tokens each, for a much shorter game.' }],
   art: () => ['p0', 'p1', 'p2'].map(c => `<div class="disc ${c}"></div>`).join(''),
   rules: `<p><b>Goal:</b> be the first to bring all four tokens to the centre.</p>
     <ol><li>Press <b>Roll the dice</b> on your turn. You need a <b>six</b> to bring a token out of your yard.</li>

@@ -5,7 +5,7 @@ const NAMES = ['Red', 'Gold', 'Green', 'Blue'];
 const okSeq = (x, len) => Array.isArray(x) && x.length === len && x.every(v => Number.isInteger(v) && v >= 0 && v < 4);
 async function round(G, io) {
   const P = G.players, n = P.length;
-  const Q = G.pm = { seq: [], alive: P.map(() => true), turn: (G.round - 1) % n, show: null, over: false, winners: [], sid: 0 };
+  const Q = G.pm = { seq: [], alive: P.map(() => true), turn: G.first % n, show: null, over: false, winners: [], sid: 0 };
   const next = i => { for (let k = 1; k <= n; k++) { const j = (i + k) % n; if (Q.alive[j]) return j; } return i; };
   io.render(); await io.sleep(500);
   while (!Q.over) {

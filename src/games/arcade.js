@@ -37,7 +37,7 @@ function run(cv, make, lv, onEnd) {
 function register(def) {
   async function round(G, io) {
     const P = G.players, n = P.length, lv = G.level == null ? 1 : G.level;
-    const A = G.ar = { sc: P.map(() => null), turn: (G.round - 1) % n, order: 0, over: false, winner: -1, lv };
+    const A = G.ar = { sc: P.map(() => null), turn: G.first % n, order: 0, over: false, winner: -1, lv };
     io.render(); await io.sleep(400);
     for (let k = 0; k < n; k++) {
       const i = (A.turn + k) % n; A.turn = i; io.render();

@@ -56,7 +56,7 @@ const ANTE = 20;
 async function round(G, io) {
   const P = G.players, n = P.length;
   const { sol, puz } = makePuzzle([36, 44, 52][G.level == null ? 1 : G.level]);
-  const Z = G.su = { g: puz.slice(), given: puz.map(v => v > 0), score: P.map(() => 0), turn: (G.round - 1) % n, over: false, winners: [], last: null };
+  const Z = G.su = { g: puz.slice(), given: puz.map(v => v > 0), score: P.map(() => 0), turn: G.first % n, over: false, winners: [], last: null };
   io.render(); await io.sleep(500);
   while (Z.g.some(v => !v)) {
     const i = Z.turn, p = P[i]; io.render();

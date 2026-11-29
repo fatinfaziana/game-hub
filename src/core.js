@@ -32,9 +32,9 @@ const paint = () => { if (cur) renderRoom(); else renderHome(); };
 function makeGame(o) {
   const D = Club.games[o.game];
   const G = { id: o.id, name: o.name, game: o.game, hostId: o.hostId, mode: '', max: o.max || D.max, minP: o.min || D.min, status: o.status, players: [],
-    round: 0, done: false, summary: [], log: [], seq: Date.now(), prompt: null, waitHuman: false, pendingHuman: null,
+    round: 0, first: 0, done: false, summary: [], log: [], seq: Date.now(), prompt: null, waitHuman: false, pendingHuman: null,
     dl: 0, nextAt: 0, fast: false, closed: false, joinSet: new Set(), startResolve: null, nextResolve: null,
-    privKey: {}, privQ: {}, nicks: {}, inv: o.inv || [], level: o.level == null ? 1 : o.level };
+    privKey: {}, privQ: {}, nicks: {}, inv: o.inv || [], level: o.level == null ? 1 : o.level, style: o.style || 0 };
   G.nicks[o.hostId] = myNick;
   G.players.push(mkPlayer({ uid: o.hostId, human: true }));
   for (let i = 0; i < (o.bots || 0); i++) { const b = mkBot(G); if (b) G.players.push(b); }
@@ -50,7 +50,7 @@ function buildView(G) {
     seats: G.players.map(p => ({ u: p.human ? p.uid : null, nm: p.human ? (G.nicks[p.uid] || '') : '', w: p.wins || 0, n: p.human ? '' : p.name, st: p.human ? '' : p.style, stack: p.stack })),
     g: G.players.length ? gameOf(G).view(G) : {},
     prompt: G.prompt, dl: G.dl, dlMs: G.dlMs || 0, wait: G.waitHuman, done: G.done, summary: G.summary,
-    log: G.log.slice(-40), updated: Date.now(), nextAt: G.nextAt,
+    log: G.log.slice(-40), updated: Date.now(), nextAt: G.nextAt, sty: G.style,
     start: G.players.map(p => (hold ? p.stack : p.startStack)),
   };
 }
@@ -171,7 +171,7 @@ async function hostLoop(G) {
       const kicked = syncSeats(G);
       if (cur && cur.ref) for (const u of kicked) DB.doc(`tables/${G.id}/join/${u}`).delete().catch(() => {});
       if (G.players.length < G.minP) { G.status = 'waiting'; continue; }
-      G.round++; G.done = false; G.summary = []; G.log = []; G.prompt = null; G.fast = false;
+      G.round++; G.first = rnd(G.players.length); G.done = false; G.summary = []; G.log = []; G.prompt = null; G.fast = false;
       for (const p of G.players) {
         if (p.stack <= 0) { p.stack = START; io.ev(p, `takes a fresh stack of ${fmt(START)}`, `take a fresh stack of ${fmt(START)}`); }
         else if (!p.human && p.stack > START * 5) p.stack = START;
@@ -220,7 +220,7 @@ function goHome() {
 function startSolo(gid, count) {
   const D = Club.games[gid];
   const n = Math.max(D.min, Math.min(D.max, count || D.soloBots + 1));
-  const G = makeGame({ id: 'solo', name: D.name, game: gid, hostId: myUid, bots: n - 1, status: 'playing', level: gpLevel });
+  const G = makeGame({ id: 'solo', name: D.name, game: gid, hostId: myUid, bots: n - 1, status: 'playing', level: gpLevel, style: gpStyle[gid] });
   G.mode = 'solo'; G.joinOk();
   const sv = (store.load()[gid]) || {};
   if (sv.stack > 0) G.players[0].stack = sv.stack;
@@ -235,7 +235,7 @@ async function createTable(gid, opt) {
   const gm = Club.games[gid];
   const want = Math.max(1, Math.min(99, Math.floor(+$('hCount').value) || gm.max));
   const mx = opt.max || Math.min(want, gm.max), mn = Math.min(mx, opt.min || gm.min);
-  const G = makeGame({ id, name, game: gid, hostId: myUid, bots: 0, status: 'waiting', min: mn, max: mx, inv: opt.inv || [], level: gpLevel });
+  const G = makeGame({ id, name, game: gid, hostId: myUid, bots: 0, status: 'waiting', min: mn, max: mx, inv: opt.inv || [], level: gpLevel, style: gpStyle[gid] });
   G.mode = 'host';
   const ref = DB.doc('tables/' + id);
   $('createBtn').disabled = true;
@@ -250,7 +250,7 @@ async function resumeTable(id) {
   let V;
   try { const s = await DB.doc('tables/' + id).get(); if (!s.exists) return; V = s.data(); } catch { return; }
   if (!Club.games[V.game]) return;
-  const G = makeGame({ id, name: V.name, game: V.game, hostId: V.hostId, bots: 0, status: V.status === 'waiting' ? 'waiting' : 'playing', min: V.min, max: V.max, inv: V.inv || [], level: V.lv });
+  const G = makeGame({ id, name: V.name, game: V.game, hostId: V.hostId, bots: 0, status: V.status === 'waiting' ? 'waiting' : 'playing', min: V.min, max: V.max, inv: V.inv || [], level: V.lv, style: V.sty });
   G.mode = 'host';
   G.players = V.seats.map((s, i) => {
     const p = s.u ? mkPlayer({ uid: s.u, human: true }) : (mkBot(G, s.n) || mkPlayer({ name: s.n, style: s.st }));
@@ -336,6 +336,7 @@ const CATS = [['card', 'Card games'], ['board', 'Board games'], ['mind', 'Mind g
 function inCatEarly(id, c) { const D = Club.games[id]; return D.cat === c || (D.cats || []).includes(c); }
 const inCat = inCatEarly;
 let gpMode = 'solo', frN = 0, soloC = -1, gpLevel = 1;
+const gpStyle = {};                       // chosen rule style per game
 const LEVELS = ['Easy', 'Medium', 'Hard'];
 const lc = t => cleanNick(t).toLowerCase();
 const getFriends = () => { const f = store.load().friends; return Array.isArray(f) ? f.map(cleanNick).filter(x => x.length >= 2).slice(0, 40) : []; };
@@ -398,6 +399,8 @@ function renderHome() {
       $('hLimit').textContent = `Reminder: ${D.name} is played by ${D.min === D.max ? D.min : D.min + ' to ' + D.max} players.`;
     }
     $('lvlRow').hidden = !D.levels; $('lvlChips').innerHTML = chipsHTML([0, 1, 2], gpLevel, v => LEVELS[v]);
+    $('styRow').hidden = !D.styles;
+    if (D.styles) { const sy = gpStyle[selGame] || 0; $('styChips').innerHTML = chipsHTML(D.styles.map((_, i) => i), sy, i => D.styles[i].name); $('styNote').textContent = D.styles[sy].note; }
     $('gpCover').outerHTML = coverHTML(selGame).replace('class="cover"', 'class="cover big" id="gpCover" aria-hidden="true"');
     $('gpName').textContent = D.name; $('gpTag').textContent = D.tag; $('gpPl').textContent = playersTxt(D); $('gpRules').innerHTML = D.rules;
     document.querySelectorAll('#modes .mode').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === gpMode));
@@ -444,7 +447,7 @@ function renderRoom() {
   if (!c || $('room').hidden) return;
   const V = c.V, D = Club.games[c.game];
   $('roomName').textContent = c.mode === 'solo' ? D.name : V ? V.name : 'Table';
-  $('roomSub').textContent = c.mode === 'solo' ? (c.demo ? 'demo' : 'vs computer' + (D.levels ? ' · ' + LEVELS[c.G && c.G.level != null ? c.G.level : 1] : '')) : V ? D.name + ' · Host: ' + (V.hostId === c.uid ? 'you' : hostName(V)) : D.name;
+  $('roomSub').textContent = c.mode === 'solo' ? (c.demo ? 'demo' : 'vs computer' + (D.styles && c.G ? ' · ' + D.styles[c.G.style].name : '') + (D.levels ? ' · ' + LEVELS[c.G && c.G.level != null ? c.G.level : 1] : '')) : V ? D.name + (D.styles ? ' · ' + D.styles[V.sty || 0].name : '') + ' · Host: ' + (V.hostId === c.uid ? 'you' : hostName(V)) : D.name;
   const warn = [];
   if (c.gone) warn.push('This table has closed.');
   else if (c.err) warn.push('Lost the connection to the table. Trying again.');
@@ -564,6 +567,7 @@ $('startBtn').onclick = () => {
 $('soloBtn').onclick = () => { if (selGame) startSolo(selGame, +$('soloN').value); };
 $('backBtn').onclick = () => selectGame(null);
 $('modes').onclick = e => { const b = e.target.closest('[data-mode]'); if (b) { gpMode = b.dataset.mode; renderHome(); } };
+$('styChips').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { gpStyle[selGame] = +b.dataset.v; renderHome(); } };
 $('lvlChips').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { gpLevel = +b.dataset.v; renderHome(); } };
 $('soloChips').onclick = e => { const b = e.target.closest('[data-v]'); if (b) { soloC = +b.dataset.v; renderHome(); } };
 $('frList').onclick = e => {

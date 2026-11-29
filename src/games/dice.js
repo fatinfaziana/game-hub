@@ -9,7 +9,7 @@ const done = (G, w) => { settlePot(G, ANTE, w); potSummary(G); };
 const GOAL = 50;
 async function pigRound(G, io) {
   const P = G.players, n = P.length;
-  const Z = G.pg = { score: P.map(() => 0), turn: (G.round - 1) % n, tt: 0, die: 0, over: false, winner: -1, busted: false };
+  const Z = G.pg = { score: P.map(() => 0), turn: G.first % n, tt: 0, die: 0, over: false, winner: -1, busted: false };
   io.render(); await io.sleep(400);
   while (!Z.over) {
     const i = Z.turn, p = P[i]; Z.tt = 0; Z.busted = false; Z.die = 0;
@@ -71,7 +71,7 @@ function subsets(open, target) {
 }
 async function boxRound(G, io) {
   const P = G.players, n = P.length;
-  const Z = G.sb = { tiles: P.map(() => Array(9).fill(true)), turn: (G.round - 1) % n, dice: [], over: false, winners: [], finished: P.map(() => false), note: '' };
+  const Z = G.sb = { tiles: P.map(() => Array(9).fill(true)), turn: G.first % n, dice: [], over: false, winners: [], finished: P.map(() => false), note: '' };
   io.render(); await io.sleep(400);
   for (let k = 0; k < n; k++) {
     const i = (Z.turn + k) % n, p = P[i], t = Z.tiles[i]; Z.turn = i;

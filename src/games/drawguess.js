@@ -45,7 +45,7 @@ async function round(G, io) {
   const D = G.dr = { drawer: 0, phase: 'draw', word: '', strokes: [], opts: [], pts: P.map(() => 0), picks: {}, over: false, answer: '', turn: -1, num: 0 };
   const used = new Set(), drawable = Object.keys(ART_LINES);
   for (let k = 0; k < n; k++) {
-    const i = (G.round - 1 + k) % n, p = P[i], bot = !p.human || G.demo;
+    const i = (G.first + k) % n, p = P[i], bot = !p.human || G.demo;
     const pool = (bot ? drawable : POOL).filter(w => !used.has(w));
     D.word = pool[rnd(pool.length)]; used.add(D.word);
     Object.assign(D, { drawer: i, phase: 'draw', strokes: [], opts: [], picks: {}, answer: '', turn: i, num: D.num + 1 });

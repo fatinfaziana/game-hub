@@ -62,8 +62,8 @@ async function round(G, io) {
     M.ps.forEach(s => { s.pos = { x: H.tee.x, y: H.tee.y }; s.st = 0; s.sunk = false; });
     io.line(`Hole ${h + 1}, par ${H.par}.`); io.render(); await io.sleep(700);
     while (M.ps.some(s => !s.sunk && s.st < MAXS)) {
-      for (let i = 0; i < n; i++) {
-        const s = M.ps[i], p = P[i]; if (s.sunk || s.st >= MAXS) continue;
+      for (let j = 0; j < n; j++) {
+        const i = (G.first + j) % n, s = M.ps[i], p = P[i]; if (s.sunk || s.st >= MAXS) continue;
         M.turn = i; io.render();
         const a = await io.turn(p, { hole: h, stroke: s.st + 1 }, { auto: (() => { const t = target(s.pos, Math.atan2(H.hole.y - s.pos.y, H.hole.x - s.pos.x), 0.5); return { t: 'shot', x: t.x, y: t.y }; })(),
           validate: x => (x && x.t === 'shot' && typeof x.x === 'number' && typeof x.y === 'number' && x.x > -300 && x.x < 400 && x.y > -300 && x.y < 400 ? { t: 'shot', x: x.x, y: x.y } : null),

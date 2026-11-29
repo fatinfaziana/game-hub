@@ -37,7 +37,7 @@ function botMove(b, me, lv = 1) {
 }
 async function round(G, io) {
   const P = G.players;
-  const F = G.gm = { b: Array(N * N).fill(-1), turn: (G.round - 1) % 2, over: false, winner: -1, line: [], last: -1, n: 0 };
+  const F = G.gm = { b: Array(N * N).fill(-1), turn: G.first % 2, over: false, winner: -1, line: [], last: -1, n: 0 };
   io.render(); await io.sleep(400);
   while (!F.over) {
     const i = F.turn, p = P[i]; io.render();

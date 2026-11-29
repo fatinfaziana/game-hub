@@ -23,7 +23,7 @@ function botGuess(H) {
 async function round(G, io) {
   const P = G.players, n = P.length;
   const lv = G.level == null ? 1 : G.level, pool = WORDS.filter(w => lv === 0 ? w.length <= 6 : lv === 2 ? w.length >= 7 : true), word = pool[rnd(pool.length)];
-  const H = G.h = { word, hint: lv === 0 ? 1 : 0, lv, guessed: [], wrong: 0, turn: (G.round - 1) % n, over: false, winner: -1, lost: false };
+  const H = G.h = { word, hint: lv === 0 ? 1 : 0, lv, guessed: [], wrong: 0, turn: G.first % n, over: false, winner: -1, lost: false };
   io.render();
   await io.sleep(600);
   while (!H.over) {

@@ -127,8 +127,8 @@ const CUE = (() => {
   }
 
   async function poolRound(G, io) {
-    const P = G.players, n = 2; const M = G.pl = { balls: rack(), groups: [null, null], turn: 0, over: false, winner: -1, inHand: false, shot: null, seq: 0, msg: 'Break!', shooter: 0, breaking: true };
-    io.line('Rack them up. Player 1 breaks.'); io.render(); await io.sleep(600);
+    const P = G.players, n = 2; const M = G.pl = { balls: rack(), groups: [null, null], turn: G.first % 2, over: false, winner: -1, inHand: false, shot: null, seq: 0, msg: 'Break!', shooter: 0, breaking: true };
+    io.line(`Rack them up. Player ${M.turn + 1} breaks.`); io.render(); await io.sleep(600);
     let guard = 0;
     while (!M.over && guard++ < 80) {
       const i = M.turn, p = P[i]; M.shooter = i; io.render();
@@ -217,7 +217,7 @@ const CUE = (() => {
   function carromScore(C, mine) { return C.filter(c => !c.alive && c.t === mine).length; }
 
   async function carromRound(G, io) {
-    const P = G.players, M = G.cr = { coins: carromSet(), turn: 0, over: false, winner: -1, shot: null, seq: 0, msg: 'White starts.', qHold: -1, qOwner: [0, 0], turns: 0 };
+    const P = G.players, M = G.cr = { coins: carromSet(), turn: G.first % 2, over: false, winner: -1, shot: null, seq: 0, msg: G.first % 2 ? 'Black starts.' : 'White starts.', qHold: -1, qOwner: [0, 0], turns: 0 };
     io.line('Coins set. Player 1 plays white, player 2 plays black.'); io.render(); await io.sleep(600);
     while (!M.over && M.turns < 60) {
       const i = M.turn, p = P[i], mine = i === 0 ? 'w' : 'b'; M.turns++; io.render();

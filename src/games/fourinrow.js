@@ -60,7 +60,7 @@ function botMove(b, who, lv = 1) {
 
 async function round(G, io) {
   const P = G.players;
-  const F = G.f = { b: Array(COLS * ROWS).fill(-1), turn: (G.round - 1) % 2, over: false, winner: -1, last: -1, line: [] };
+  const F = G.f = { b: Array(COLS * ROWS).fill(-1), turn: G.first % 2, over: false, winner: -1, last: -1, line: [] };
   io.render();
   await io.sleep(500);
   while (!F.over) {

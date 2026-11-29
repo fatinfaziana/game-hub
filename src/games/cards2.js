@@ -37,7 +37,7 @@ function e8draw(R) { if (!R.draw.length) { const keep = R.disc.pop(); R.draw = s
 function bestSuit(hand) { const n = [0, 0, 0, 0]; hand.forEach(c => { if (rank(c) !== 7) n[suit(c)]++; }); const m = Math.max(...n); return m > 0 ? n.indexOf(m) : rnd(4); }
 async function round8(G, io) {
   const P = G.players, n = P.length;
-  const R = G.e8 = { draw: deck52(), disc: [], hands: P.map(() => []), top: -1, suit: 0, turn: (G.round - 1) % n, over: false, winner: -1, winners: [], passes: 0 };
+  const R = G.e8 = { draw: deck52(), disc: [], hands: P.map(() => []), top: -1, suit: 0, turn: G.first % n, over: false, winner: -1, winners: [], passes: 0 };
   for (let i = 0; i < n; i++) { for (let k = 0; k < (n === 2 ? 7 : 5); k++) R.hands[i].push(R.draw.pop()); sortH(R.hands[i]); }
   for (;;) { const c = R.draw.pop(); if (rank(c) === 7) { R.draw.unshift(c); continue; } R.top = c; R.suit = suit(c); R.disc.push(c); break; }
   io.render(); await io.sleep(600);
@@ -105,7 +105,7 @@ Club.register({
 /* ======================= Go Fish ======================= */
 async function roundFish(G, io) {
   const P = G.players, n = P.length, deck = deck52();
-  const R = G.gf = { hands: P.map(() => []), books: P.map(() => []), turn: (G.round - 1) % n, over: false, winners: [], last: '' };
+  const R = G.gf = { hands: P.map(() => []), books: P.map(() => []), turn: G.first % n, over: false, winners: [], last: '' };
   for (let i = 0; i < n; i++) { for (let k = 0; k < (n > 3 ? 5 : 7); k++) R.hands[i].push(deck.pop()); sortH(R.hands[i]); }
   R.draw = deck;
   const books = i => { const h = R.hands[i]; for (let r = 0; r < 13; r++) if (h.filter(c => rank(c) === r).length === 4) { R.hands[i] = R.hands[i].filter(c => rank(c) !== r); R.books[i].push(r); io.ev(P[i], `makes a book of ${RN[r]}`, `make a book of ${RN[r]}`); } };
@@ -181,7 +181,7 @@ async function roundMaid(G, io) {
   const R = G.om = { hands: P.map(() => []), pairs: P.map(() => 0), turn: 0, target: -1, over: false, winners: [], last: '', loser: -1 };
   deck.forEach((c, k) => R.hands[k % n].push(c));
   for (let i = 0; i < n; i++) { const r = pairOff(R.hands[i]); R.hands[i] = shuffle(r.keep); R.pairs[i] += r.removed; }
-  R.turn = (G.round - 1) % n;
+  R.turn = G.first % n;
   const active = () => R.hands.map((h, i) => (h.length ? i : -1)).filter(i => i >= 0);
   const nextWith = i => { for (let k = 1; k <= n; k++) { const j = (i + k) % n; if (R.hands[j].length) return j; } return -1; };
   io.render(); await io.sleep(700);
@@ -235,7 +235,7 @@ Club.register({
 /* ======================= Cheat (I Doubt It) ======================= */
 async function roundCheat(G, io) {
   const P = G.players, n = P.length, deck = deck52();
-  const R = G.ch = { hands: P.map(() => []), pile: [], rank: 0, turn: (G.round - 1) % n, over: false, winner: -1, winners: [], play: null, reveal: null };
+  const R = G.ch = { hands: P.map(() => []), pile: [], rank: 0, turn: G.first % n, over: false, winner: -1, winners: [], play: null, reveal: null };
   deck.forEach((c, k) => R.hands[k % n].push(c)); R.hands.forEach(sortH);
   io.render(); await io.sleep(600);
   while (!R.over) {

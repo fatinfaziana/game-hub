@@ -33,7 +33,7 @@ function bestDiscard(hand, banned) {
 }
 async function round(G, io) {
   const P = G.players, n = P.length, deck = shuffle([...Array(52).keys()]);
-  const R = G.rm = { draw: deck, disc: [], hands: P.map(() => []), turn: (G.round - 1) % n, stage: 'draw', over: false, winner: -1, taken: -1, turns: 0 };
+  const R = G.rm = { draw: deck, disc: [], hands: P.map(() => []), turn: G.first % n, stage: 'draw', over: false, winner: -1, taken: -1, turns: 0 };
   for (let i = 0; i < n; i++) for (let k = 0; k < HAND; k++) R.hands[i].push(R.draw.pop());
   R.disc.push(R.draw.pop());
   io.render(); await io.sleep(500);

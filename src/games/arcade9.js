@@ -135,7 +135,7 @@ register({ id: 'backgammon', cat: 'board', name: 'Backgammon', icon: '🎲', tag
       txt(c, note, 190, 462, 13, '#ffe27a', 'center'); txt(c, 'Off: you ' + S.off[0] + ' · computer ' + S.off[1], 10, 52, 11, '#cfe8d8');
       hud(c, turn === 0 ? 'Your move' : 'Computer…', 'Pips ' + BG.pips(S, 0) + ' v ' + BG.pips(S, 1));
     };
-    startTurn(0); phase = 'rolling';
+    startTurn(Math.random() < 0.5 ? 0 : 1);
     return g;
   } });
 
@@ -207,10 +207,10 @@ const MM = (() => {
   return { adj, mills, gen, apply, choose, inMill, tot, XY };
 })();
 
-register({ id: 'morris', cat: 'board', name: "Nine Men's Morris", icon: '⭕', tag: 'Make mills and capture your rival’s pieces.', goal: 'leave the computer with only two pieces, or with no legal move.', how: 'Each side has 9 pieces. First take turns putting them on the points of the board. Lining up three in a row (a mill) lets you remove one of the computer’s pieces, tap the one to take. After all are placed, slide a piece along a line to a neighbouring empty point. When you are down to three pieces you can fly to any empty point. You are the light pieces and move first.', par: 150,
+register({ id: 'morris', cat: 'board', name: "Nine Men's Morris", icon: '⭕', tag: 'Make mills and capture your rival’s pieces.', goal: 'leave the computer with only two pieces, or with no legal move.', how: 'Each side has 9 pieces. First take turns putting them on the points of the board. Lining up three in a row (a mill) lets you remove one of the computer’s pieces, tap the one to take. After all are placed, slide a piece along a line to a neighbouring empty point. When you are down to three pieces you can fly to any empty point. You are the light pieces. Who starts is drawn at random.', par: 150,
   make(lv) {
     const g = { score: 0, over: false, msg: 'Game over' };
-    let S = { p: new Array(24).fill(0), hand: [0, 9, 9], n: [0, 0, 0] }, turn = 1, mode = 'go', sel = -1, wait = 0, note = 'Place a piece', t = 0, pendMove = null, last = -1;
+    let S = { p: new Array(24).fill(0), hand: [0, 9, 9], n: [0, 0, 0] }, turn = Math.random() < 0.5 ? 1 : 2, mode = 'go', sel = -1, wait = turn === 2 ? 1.2 : 0, note = turn === 1 ? 'You start. Place a piece' : 'Computer starts', t = 0, pendMove = null, last = -1;
     const finish = who => { g.over = true; if (who === 1) { g.win = true; g.msg = 'You win!'; g.score = 100 + 12 * MM.tot(S, 1) + (9 - MM.tot(S, 2)) * 2; } else if (who === 2) { g.msg = 'Computer wins'; g.score = 15 + 6 * (9 - MM.tot(S, 2)); } else { const a = MM.tot(S, 1), b = MM.tot(S, 2); if (a > b) { g.win = true; g.msg = 'You win on pieces'; g.score = 80 + 8 * (a - b); } else { g.msg = a === b ? 'A draw' : 'Computer wins on pieces'; g.score = a === b ? 60 : 20; } } };
     const myMoves = () => MM.gen(S, 1);
     const endMine = () => { if (MM.tot(S, 2) < 3) return finish(1); turn = 2; wait = 0.8; note = 'Computer thinking'; sel = -1; mode = 'go'; };

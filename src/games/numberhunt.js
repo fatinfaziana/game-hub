@@ -3,7 +3,7 @@
 const ANTE = 20, TOP = 100, MAXG = 40;
 async function round(G, io) {
   const P = G.players, n = P.length;
-  const H = G.n = { secret: 1 + rnd(TOP), lo: 1, hi: TOP, turn: (G.round - 1) % n, hist: [], over: false, winner: -1 };
+  const H = G.n = { secret: 1 + rnd(TOP), lo: 1, hi: TOP, turn: G.first % n, hist: [], over: false, winner: -1 };
   io.render(); await io.sleep(400);
   while (!H.over) {
     const i = H.turn, p = P[i]; io.render();
